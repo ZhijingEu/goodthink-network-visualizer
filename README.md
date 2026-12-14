@@ -2,6 +2,8 @@
 
 An unofficial, beginner-friendly interactive sandbox exploring ideas from Damon Centola’s book ***Goodthink: The New Science of Collective Intelligence*** (MIT Press, 2026).
 
+**Explore The Sandbox:** [https://zhijingeu.github.io/goodthink-network-visualizer/](https://zhijingeu.github.io/goodthink-network-visualizer/)
+
 > **Note:** The core concepts come from Damon Centola’s *Goodthink*, not from me. Built by **Z (Zhijing Eu)** — [zhijingeu.github.io](https://zhijingeu.github.io/).
 
 ## Why I Built This
