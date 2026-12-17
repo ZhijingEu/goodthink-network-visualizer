@@ -1,2254 +1,361 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How Crowds Get Smart: An Interactive Network Visualizer</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Crowds Get Smart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Global design tokens, reusable components, workspace layout and responsive breakpoints. */
+:root{--cream:#FAF7F2;--paper:#FFFDF9;--ink:#1E242B;--muted:#5A6572;--border:#E6DFD3;--accent:#2563EB}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif}header{background:var(--paper);border-bottom:1px solid var(--border)}.wrap{max-width:1280px;margin:auto;padding:20px 24px}main.wrap{display:grid;gap:24px}h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.2;margin:0 0 8px}h1{font-size:clamp(26px,4vw,36px)}h2{font-size:22px}h3,p{margin:0 0 8px}p:last-child{margin-bottom:0}a{color:#1D4ED8}small,.small{font-size:12px;color:var(--muted)}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted)}.panel{background:var(--paper);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 2px 6px #1e242b07}.subpanel{background:var(--cream);border:1px solid var(--border);border-radius:12px;padding:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.stack{display:grid;gap:14px}.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.preset{text-align:left;display:flex;flex-direction:column;gap:7px;background:var(--paper);border:2px solid var(--border);border-radius:18px;padding:14px;cursor:pointer;color:var(--ink);font:inherit;transition:box-shadow .15s,transform .15s}.preset:hover{transform:translateY(-2px)}.preset[aria-pressed=true]{border-color:var(--accent);box-shadow:0 8px 20px #1e242b15}.preset svg{width:100%;height:94px;display:block;background:var(--cream);border-radius:10px}.preset strong{font-size:15px}.badge{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}.workspace{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{padding:12px;background:var(--cream);border:1px solid var(--border);border-radius:12px}.metric output{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.metric .small{display:block}.btn{font:600 12px Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--border);border-radius:9px;padding:8px 11px;cursor:pointer}.btn:hover{border-color:#8d9aa4}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #2563eb;outline-offset:3px}input[type=range]{width:100%;accent-color:var(--ink);cursor:pointer}label{font-weight:600;font-size:13px}summary{cursor:pointer;font-weight:600}.canvas-shell{position:relative;height:460px;overflow:hidden;border-radius:18px;border:1px solid var(--border);background:radial-gradient(ellipse at 20% 20%,#fff,#f5efe5)}canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}.tip{position:absolute;pointer-events:none;display:none;max-width:215px;background:#1e242bf5;color:white;border-radius:9px;padding:8px;font-size:11px;z-index:2}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:4px}.hint{background:#fff4db;border:1px solid #efd7a0;padding:9px;border-radius:9px;color:#65471c;font-size:12px}.experiment button{text-align:left;text-decoration:underline;border:0;background:none;color:var(--ink);font:600 13px Inter,system-ui,sans-serif;padding:0;cursor:pointer}.experiment p{margin:4px 0 10px}.guide{display:grid;grid-template-columns:5fr 7fr;gap:20px}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px 6px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}.book{display:flex;align-items:center;gap:18px}.book-cover{flex:none;width:94px;min-height:130px;padding:13px 9px;background:#1e242b;color:white;border-radius:5px;font-family:Fraunces,Georgia,serif;text-align:center;display:grid;place-content:center;font-size:19px}.book-cover small{color:#ddd;font-size:10px}.status{min-height:24px;font-weight:600;font-size:13px}#comparison{white-space:pre-line}.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.links{display:grid;gap:5px}.muted{color:var(--muted)}@media(max-width:900px){.presets{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace,.guide{grid-template-columns:1fr}.canvas-shell{height:390px}}@media(max-width:520px){.wrap{padding:14px 12px}main.wrap{gap:16px}.panel{padding:13px}.presets{gap:9px}.preset{padding:10px}.preset svg{height:70px}.canvas-shell{height:350px}.book{align-items:flex-start}.section-title h2{margin:0}.two{gap:8px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-  <script>
-    // Configure Tailwind with warm editorial tokens & colorblind-safe archetype colors
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            serif: ['Fraunces', 'Georgia', 'serif'],
-          },
-          colors: {
-            cream: '#FAF7F2',
-            paper: '#FFFDF9',
-            ink: '#1E242B',
-            muted: '#5A6572',
-            borderWarm: '#E6DFD3',
-            choosing: '#2563EB',      // Cobalt Blue
-            coordination: '#0D9488',  // Teal / Emerald
-            cooperation: '#D9483B',   // Coral / Vermilion
-            creativity: '#7C3AED',    // Violet / Purple
-            fragmented: '#B45309',    // Amber warning
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    /* Custom editorial styling, springy range inputs, and responsive canvas container */
-    body {
-      background-color: #FAF7F2;
-      color: #1E242B;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
-    }
-
-    h1, h2, .editorial-title {
-      font-family: 'Fraunces', Georgia, serif;
-    }
-
-    /* Tactile custom slider styling */
-    input[type="range"].sandbox-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: #E7E0D5;
-      outline: none;
-      cursor: pointer;
-      transition: background 0.2s ease;
-    }
-
-    input[type="range"].sandbox-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #1E242B;
-      border: 3px solid #FFFDF9;
-      box-shadow: 0 2px 6px rgba(30, 36, 43, 0.25);
-      cursor: pointer;
-      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
-    }
-
-    input[type="range"].sandbox-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.16);
-      background: #0F172A;
-    }
-
-    input[type="range"].sandbox-slider::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #1E242B;
-      border: 3px solid #FFFDF9;
-      box-shadow: 0 2px 6px rgba(30, 36, 43, 0.25);
-      cursor: pointer;
-      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .preset-card {
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-
-    .preset-card:hover {
-      transform: translateY(-3px);
-    }
-
-    .preset-card.active-preset {
-      box-shadow: 0 10px 24px -6px rgba(30, 36, 43, 0.14);
-    }
-
-    .canvas-shell {
-      position: relative;
-      width: 100%;
-      height: 460px;
-      background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.85) 0%, rgba(245, 239, 229, 0.65) 100%);
-      border-radius: 1.25rem;
-      overflow: hidden;
-      touch-action: manipulation;
-    }
-
-    @media (max-width: 768px) {
-      .canvas-shell {
-        height: 370px;
-      }
-    }
-
-    #networkCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
-
-    /* Floating plain-English tooltip */
-    #nodeTooltip {
-      pointer-events: none;
-      transition: opacity 0.14s ease, transform 0.14s ease;
-      z-index: 40;
-    }
-
-    @keyframes softPulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.7; }
-    }
-
-    .live-dot {
-      animation: softPulse 1.8s infinite ease-in-out;
-    }
-  </style>
+/* Restore original editorial book spotlight, annotated references and credits. */
+.book-cover-link{display:block;flex:0 0 112px;width:112px;border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 2px 6px #1e242b15;background:var(--paper);text-decoration:none}
+.book-cover-link img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;transition:transform .2s}.book-cover-link img[hidden]{display:none}.book-cover-link:hover img{transform:scale(1.025)}.cover-fallback{padding:12px;min-height:150px;text-align:center;color:var(--ink);background:var(--cream)}.cover-fallback:not([hidden]){display:block}.book-copy{flex:1;min-width:0}.book-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}.book-badge{font-size:11px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;background:#fef3c7;color:#78350f;border-radius:999px;padding:4px 9px}.book-copy h2{font-size:21px}.book-cta{display:inline-block;font-weight:600;font-size:13px;text-decoration:none;margin-top:5px}.book-cta:hover{text-decoration:underline}.reference-list{display:grid;gap:14px;margin-top:14px}.reference-item a{font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:4px}.reference-item a:hover{color:#2563eb}.reference-item p{margin-top:4px;line-height:1.5}.made-details summary{display:flex;align-items:center;gap:8px;list-style:none}.made-details summary::-webkit-details-marker{display:none}.made-details summary:before{content:'▾';color:var(--muted);display:inline-block;transition:transform .15s}.made-details[open] summary:before{transform:rotate(180deg)}.made-tag{margin-left:auto;font-weight:400}.made-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}.made-grid h3{color:var(--ink);margin-bottom:6px}.made-footer{border-top:1px solid var(--border);padding-top:10px;margin-top:12px}.made-footer a{font-weight:600;color:var(--ink)}
+@media(max-width:767px){.made-grid{grid-template-columns:1fr}.book-cover-link{flex-basis:96px;width:96px}.book-copy h2{font-size:18px}}@media(max-width:520px){.book{gap:12px;flex-direction:column}.book-cover-link{flex-basis:auto;width:96px}.made-tag{display:none}}
+</style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-amber-200 selection:text-ink">
-
-  <!-- Top Header & Creator Attribution -->
-  <header class="w-full border-b border-borderWarm bg-paper">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div>
-        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-          <span class="inline-block w-2 h-2 rounded-full bg-choosing"></span>
-          <span>Interactive Collective Intelligence Sandbox</span>
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-          How Crowds Get Smart: An Interactive Network Visualizer
-        </h1>
-        <p class="text-sm sm:text-base text-muted mt-0.5">
-          An unofficial sandbox app exploring concepts from Damon Centola’s book
-          <a href="https://direct.mit.edu/books/book/6226/GoodthinkThe-New-Science-of-Collective" target="_blank" rel="noopener noreferrer"
-            class="italic font-semibold text-ink underline decoration-amber-500/70 decoration-2 underline-offset-2 hover:text-choosing">
-            Goodthink: The New Science of Collective Intelligence
-          </a>
-        </p>
-
-        <!-- Creator line right below subtitle -->
-        <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-          <span>Built by</span>
-          <strong class="text-ink">Z (Zhijing Eu)</strong>
-          <a href="https://zhijingeu.github.io/" target="_blank" rel="noopener noreferrer"
-            aria-label="Z (Zhijing Eu) personal website"
-            title="Visit Zhijing Eu's personal website (https://zhijingeu.github.io/)"
-            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cream border border-borderWarm text-ink font-medium hover:border-ink/40 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5 text-choosing" aria-hidden="true">
-              <path d="M12.232 4.232a2.5 2.5 0 0 1 3.536 3.536l-1.225 1.224a.75.75 0 0 0 1.061 1.06l1.224-1.224a4 4 0 0 0-5.656-5.656l-3 3a4 4 0 0 0 .225 5.865.75.75 0 0 0 .977-1.138 2.5 2.5 0 0 1-.142-3.667l3-3Z" />
-              <path d="M11.603 7.963a.75.75 0 0 0-.977 1.138 2.5 2.5 0 0 1 .142 3.667l-3 3a2.5 2.5 0 0 1-3.536-3.536l1.225-1.224a.75.75 0 0 0-1.061-1.06l-1.224 1.224a4 4 0 1 0 5.656 5.656l3-3a4 4 0 0 0-.225-5.865Z" />
-            </svg>
-            <span>zhijingeu.github.io</span>
-          </a>
-          <span class="text-muted/90">• Core concepts come from Damon Centola’s <em>Goodthink</em> (MIT Press), not my own ideas.</span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
-
-    <!-- Featured Book Spotlight: Goodthink -->
-    <section aria-labelledby="book-spotlight-heading" class="bg-paper border border-borderWarm rounded-2xl p-4 sm:p-5 shadow-sm">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
-        <a href="https://direct.mit.edu/books/book/6226/GoodthinkThe-New-Science-of-Collective" target="_blank" rel="noopener noreferrer"
-          class="shrink-0 group block rounded-xl overflow-hidden border border-borderWarm shadow-sm bg-cream w-24 sm:w-28">
-          <img
-            src="https://mitp.silverchair-cdn.com/mitp/content_public/books/6226/book/1/m_9780262055079-cover.jpeg?Expires=1799160883&Signature=OS5W-ZJ8JKqRRjTqm8Aurj4ofOQ5GNFyEnyb33sNB~fiRvXm4-MoV5JPzQoVndhtfsLvQEjPwqr8UlwKzXtFkVuCfLbhg7oq59BG~0nWFDlJvszeG4JwHM93C13rMXeoYWliTpBrtX4yBvwqNGtvk1RtHciTnSOTx8jbcSvOkg5DA3RE5u0NGx1SyWg9pWRL1l6EROXn2EtrQsbk0GWEQLxfLQo1rK9jBvH7xH0IBjQr8y8oOR~DtDPKeYOSBSRr4NqTPQ67ppXHGyVd~4muPBP1st9naZ4vdCQ4fZcT8RWilPpRq8eX3omk7pRiPH5deBYYhidyGwn8D~rrnXksVA__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA"
-            alt="Cover of Goodthink: The New Science of Collective Intelligence by Damon Centola"
-            onerror="this.onerror=null;this.src='https://placehold.co/160x220/FAF7F2/1E242B?text=Goodthink%20Cover';"
-            class="w-full h-auto object-cover group-hover:scale-[1.03] transition-transform duration-200"
-          />
-        </a>
-
-        <div class="flex-1 space-y-1.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950">
-              Featured Book • MIT Press (2026)
-            </span>
-            <span class="text-xs text-muted">By Damon Centola</span>
-          </div>
-          <h2 id="book-spotlight-heading" class="text-lg sm:text-xl font-bold text-ink">
-            Goodthink: The New Science of Collective Intelligence
-          </h2>
-          <p class="text-xs sm:text-sm text-muted leading-relaxed">
-            Challenging conventional assumptions about “groupthink,” Centola shows how network shape governs four everyday collective intelligence challenges—<strong>choosing</strong>, <strong>coordination</strong>, <strong>cooperation</strong>, and <strong>creativity</strong>—and how changing connections can make teams, platforms, and organizations smarter.
-          </p>
-          <div class="pt-1">
-            <a href="https://direct.mit.edu/books/book/6226/GoodthinkThe-New-Science-of-Collective" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-choosing hover:underline">
-              <span>View Goodthink on MIT Press Direct</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- The 4 Goodthink Archetypes (One-Click Presets) -->
-    <section aria-labelledby="presets-heading">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-3.5">
-        <div>
-          <h2 id="presets-heading" class="text-xl sm:text-2xl font-bold text-ink">The 4 Collective Intelligence Challenges</h2>
-        </div>
-        <p class="text-xs sm:text-sm text-muted">
-          Click a preset to rewire the <strong class="text-ink">exact same people</strong> into a classic group shape.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5" id="presetButtonsContainer">
-        <!-- 1. Choosing -->
-        <button type="button" data-preset="choosing"
-          class="preset-card text-left bg-paper border-2 border-borderWarm rounded-2xl p-4 focus:outline-none focus:ring-2 focus:ring-choosing flex flex-col justify-between"
-          title="Egalitarian Mesh: Everyone has roughly equal connections so no single loud voice hijacks the group.">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-blue-50 text-choosing">
-                <span>1. Choosing</span>
-              </span>
-              <span class="text-xs font-medium text-muted">Right Answer</span>
-            </div>
-            <div class="my-2.5 rounded-xl bg-cream/80 border border-borderWarm/70 p-2 flex items-center justify-center h-24 overflow-hidden">
-              <svg viewBox="0 0 180 100" class="w-full h-full text-slate-700" role="img" aria-label="Choosing Egalitarian Network diagram">
-                <g stroke="currentColor" stroke-opacity="0.34" stroke-width="1.05" fill="none">
-                  <circle cx="90" cy="50" r="37" />
-                  <ellipse cx="90" cy="50" rx="37" ry="17" transform="rotate(-18 90 50)" />
-                  <ellipse cx="90" cy="50" rx="22" ry="37" transform="rotate(24 90 50)" />
-                  <ellipse cx="90" cy="50" rx="37" ry="26" transform="rotate(52 90 50)" />
-                  <line x1="53" y1="50" x2="127" y2="50" />
-                  <line x1="64" y1="24" x2="116" y2="76" />
-                  <line x1="116" y1="24" x2="64" y2="76" />
-                  <line x1="90" y1="13" x2="72" y2="83" />
-                  <line x1="90" y1="13" x2="112" y2="80" />
-                  <line x1="57" y1="34" x2="123" y2="66" />
-                  <line x1="57" y1="66" x2="123" y2="34" />
-                  <line x1="74" y1="16" x2="124" y2="58" />
-                  <line x1="106" y1="16" x2="56" y2="58" />
-                </g>
-                <g fill="currentColor" fill-opacity="0.86">
-                  <circle cx="90" cy="13" r="3" />
-                  <circle cx="109" cy="18" r="3" />
-                  <circle cx="123" cy="31" r="3" />
-                  <circle cx="127" cy="50" r="3" />
-                  <circle cx="122" cy="69" r="3" />
-                  <circle cx="108" cy="82" r="3" />
-                  <circle cx="90" cy="87" r="3" />
-                  <circle cx="72" cy="82" r="3" />
-                  <circle cx="58" cy="69" r="3" />
-                  <circle cx="53" cy="50" r="3" />
-                  <circle cx="57" cy="31" r="3" />
-                  <circle cx="71" cy="18" r="3" />
-                  <circle cx="77" cy="30" r="2.8" />
-                  <circle cx="104" cy="31" r="2.8" />
-                  <circle cx="112" cy="48" r="2.8" />
-                  <circle cx="102" cy="68" r="2.8" />
-                  <circle cx="76" cy="67" r="2.8" />
-                  <circle cx="68" cy="49" r="2.8" />
-                  <circle cx="90" cy="44" r="2.8" />
-                  <circle cx="93" cy="58" r="2.8" />
-                </g>
-              </svg>
-            </div>
-            <div class="font-bold text-base text-ink mb-1">Egalitarian Mesh</div>
-          </div>
-          <p class="text-xs text-muted leading-relaxed">
-            Balanced, even links across peers so independent judgment sharpens accuracy without one loud megaphone taking over.
-          </p>
-        </button>
-
-        <!-- 2. Coordination -->
-        <button type="button" data-preset="coordination"
-          class="preset-card text-left bg-paper border-2 border-borderWarm rounded-2xl p-4 focus:outline-none focus:ring-2 focus:ring-coordination flex flex-col justify-between"
-          title="Centralized Firehose Hub: 1–2 central hubs broadcast to everyone so the group locks onto a shared standard fast.">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-teal-50 text-coordination">
-                <span>2. Coordination</span>
-              </span>
-              <span class="text-xs font-medium text-muted">Same Page</span>
-            </div>
-            <div class="my-2.5 rounded-xl bg-cream/80 border border-borderWarm/70 p-2 flex items-center justify-center h-24 overflow-hidden">
-              <svg viewBox="0 0 180 100" class="w-full h-full text-slate-700" role="img" aria-label="Coordination Centralized Hub diagram">
-                <g stroke="currentColor" stroke-opacity="0.55" stroke-width="1.25" fill="none">
-                  <line x1="90" y1="50" x2="90" y2="14" />
-                  <line x1="90" y1="50" x2="122" y2="23" />
-                  <line x1="90" y1="50" x2="134" y2="50" />
-                  <line x1="90" y1="50" x2="122" y2="77" />
-                  <line x1="90" y1="50" x2="90" y2="86" />
-                  <line x1="90" y1="50" x2="58" y2="77" />
-                  <line x1="90" y1="50" x2="46" y2="50" />
-                  <line x1="90" y1="50" x2="58" y2="23" />
-                </g>
-                <g fill="currentColor" fill-opacity="0.78">
-                  <circle cx="90" cy="14" r="3.8" />
-                  <circle cx="122" cy="23" r="3.8" />
-                  <circle cx="134" cy="50" r="3.8" />
-                  <circle cx="122" cy="77" r="3.8" />
-                  <circle cx="90" cy="86" r="3.8" />
-                  <circle cx="58" cy="77" r="3.8" />
-                  <circle cx="46" cy="50" r="3.8" />
-                  <circle cx="58" cy="23" r="3.8" />
-                  <circle cx="90" cy="50" r="9.5" fill-opacity="0.9" />
-                </g>
-              </svg>
-            </div>
-            <div class="font-bold text-base text-ink mb-1">Centralized “Firehose” Hub</div>
-          </div>
-          <p class="text-xs text-muted leading-relaxed">
-            1–2 central focal hubs connect broadly so everyone aligns on shared rules, formats, or schedules in record time.
-          </p>
-        </button>
-
-        <!-- 3. Cooperation (Clean Two-Cluster Wide-Bridge SVG with zero stray edges) -->
-        <button type="button" data-preset="cooperation"
-          class="preset-card text-left bg-paper border-2 border-borderWarm rounded-2xl p-4 focus:outline-none focus:ring-2 focus:ring-cooperation flex flex-col justify-between"
-          title="Tight Clusters + Wide Bridges: Close-knit local groups joined by multiple overlapping ties so trust can cross.">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-red-50 text-cooperation">
-                <span>3. Cooperation</span>
-              </span>
-              <span class="text-xs font-medium text-muted">Shared Trust</span>
-            </div>
-            <div class="my-2.5 rounded-xl bg-cream/80 border border-borderWarm/70 p-2 flex items-center justify-center h-24 overflow-hidden">
-              <svg viewBox="0 0 180 100" class="w-full h-full text-slate-700" role="img" aria-label="Cooperation Clustered plus Wide Bridges diagram">
-                <!-- Wide bridge: multiple overlapping ties linking the left and right clusters -->
-                <g stroke="currentColor" stroke-opacity="0.58" stroke-width="1.15" fill="none">
-                  <line x1="60" y1="28" x2="120" y2="28" />
-                  <line x1="64" y1="39" x2="116" y2="39" />
-                  <line x1="66" y1="50" x2="114" y2="50" />
-                  <line x1="64" y1="61" x2="116" y2="61" />
-                  <line x1="60" y1="72" x2="120" y2="72" />
-                  <line x1="64" y1="39" x2="114" y2="50" />
-                  <line x1="66" y1="50" x2="116" y2="61" />
-                  <line x1="60" y1="28" x2="116" y2="39" />
-                </g>
-
-                <!-- Left & Right clusters: internal neighborhood ties strictly between existing nodes -->
-                <g stroke="currentColor" stroke-opacity="0.4" stroke-width="1" fill="none">
-                  <line x1="40" y1="22" x2="60" y2="28" />
-                  <line x1="60" y1="28" x2="64" y2="39" />
-                  <line x1="64" y1="39" x2="66" y2="50" />
-                  <line x1="66" y1="50" x2="64" y2="61" />
-                  <line x1="64" y1="61" x2="60" y2="72" />
-                  <line x1="60" y1="72" x2="40" y2="78" />
-                  <line x1="40" y1="78" x2="22" y2="66" />
-                  <line x1="22" y1="66" x2="18" y2="50" />
-                  <line x1="18" y1="50" x2="22" y2="34" />
-                  <line x1="22" y1="34" x2="40" y2="22" />
-                  <line x1="40" y1="50" x2="40" y2="22" />
-                  <line x1="40" y1="50" x2="60" y2="28" />
-                  <line x1="40" y1="50" x2="66" y2="50" />
-                  <line x1="40" y1="50" x2="60" y2="72" />
-                  <line x1="40" y1="50" x2="40" y2="78" />
-                  <line x1="40" y1="50" x2="22" y2="66" />
-                  <line x1="40" y1="50" x2="18" y2="50" />
-                  <line x1="40" y1="50" x2="22" y2="34" />
-
-                  <line x1="140" y1="22" x2="158" y2="34" />
-                  <line x1="158" y1="34" x2="162" y2="50" />
-                  <line x1="162" y1="50" x2="158" y2="66" />
-                  <line x1="158" y1="66" x2="140" y2="78" />
-                  <line x1="140" y1="78" x2="120" y2="72" />
-                  <line x1="120" y1="72" x2="116" y2="61" />
-                  <line x1="116" y1="61" x2="114" y2="50" />
-                  <line x1="114" y1="50" x2="116" y2="39" />
-                  <line x1="116" y1="39" x2="120" y2="28" />
-                  <line x1="120" y1="28" x2="140" y2="22" />
-                  <line x1="140" y1="50" x2="140" y2="22" />
-                  <line x1="140" y1="50" x2="158" y2="34" />
-                  <line x1="140" y1="50" x2="162" y2="50" />
-                  <line x1="140" y1="50" x2="158" y2="66" />
-                  <line x1="140" y1="50" x2="140" y2="78" />
-                  <line x1="140" y1="50" x2="120" y2="72" />
-                  <line x1="140" y1="50" x2="114" y2="50" />
-                  <line x1="140" y1="50" x2="120" y2="28" />
-                </g>
-
-                <!-- Nodes in left & right clusters -->
-                <g fill="currentColor" fill-opacity="0.86">
-                  <circle cx="40" cy="50" r="3.4" />
-                  <circle cx="40" cy="22" r="2.8" />
-                  <circle cx="60" cy="28" r="2.8" />
-                  <circle cx="64" cy="39" r="2.8" />
-                  <circle cx="66" cy="50" r="2.9" />
-                  <circle cx="64" cy="61" r="2.8" />
-                  <circle cx="60" cy="72" r="2.8" />
-                  <circle cx="40" cy="78" r="2.8" />
-                  <circle cx="22" cy="66" r="2.8" />
-                  <circle cx="18" cy="50" r="2.8" />
-                  <circle cx="22" cy="34" r="2.8" />
-
-                  <circle cx="140" cy="50" r="3.4" />
-                  <circle cx="140" cy="22" r="2.8" />
-                  <circle cx="158" cy="34" r="2.8" />
-                  <circle cx="162" cy="50" r="2.8" />
-                  <circle cx="158" cy="66" r="2.8" />
-                  <circle cx="140" cy="78" r="2.8" />
-                  <circle cx="120" cy="72" r="2.8" />
-                  <circle cx="116" cy="61" r="2.8" />
-                  <circle cx="114" cy="50" r="2.9" />
-                  <circle cx="116" cy="39" r="2.8" />
-                  <circle cx="120" cy="28" r="2.8" />
-                </g>
-              </svg>
-            </div>
-            <div class="font-bold text-base text-ink mb-1">Tight Clusters + Wide Bridges</div>
-          </div>
-          <p class="text-xs text-muted leading-relaxed">
-            Cozy local neighborhoods linked by overlapping multi-strand bridges so risky, trust-heavy habits can spread across groups.
-          </p>
-        </button>
-
-        <!-- 4. Creativity -->
-        <button type="button" data-preset="creativity"
-          class="preset-card text-left bg-paper border-2 border-borderWarm rounded-2xl p-4 focus:outline-none focus:ring-2 focus:ring-creativity flex flex-col justify-between"
-          title="Semi-Isolated Pockets: Small clusters with longer paths between them, protecting weird new ideas early on.">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-purple-50 text-creativity">
-                <span>4. Creativity</span>
-              </span>
-              <span class="text-xs font-medium text-muted">Breakthroughs</span>
-            </div>
-            <div class="my-2.5 rounded-xl bg-cream/80 border border-borderWarm/70 p-2 flex items-center justify-center h-24 overflow-hidden">
-              <svg viewBox="0 0 180 100" class="w-full h-full text-slate-700" role="img" aria-label="Creativity Semi-Isolated Pockets diagram">
-                <g stroke="currentColor" stroke-opacity="0.38" stroke-width="1.15" fill="none">
-                  <polygon points="36,18 56,18 63,32 46,41 29,32" />
-                  <line x1="36" y1="18" x2="46" y2="41" />
-                  <polygon points="124,18 144,18 151,32 134,41 117,32" />
-                  <line x1="124" y1="18" x2="134" y2="41" />
-                  <polygon points="36,59 56,59 63,73 46,82 29,73" />
-                  <line x1="36" y1="59" x2="46" y2="82" />
-                  <polygon points="124,59 144,59 151,73 134,82 117,73" />
-                  <line x1="144" y1="59" x2="134" y2="82" />
-                </g>
-                <g stroke="currentColor" stroke-opacity="0.65" stroke-width="1.2" fill="none">
-                  <path d="M63 32 C88 32, 92 70, 124 70" />
-                  <path d="M63 73 C88 73, 92 30, 117 32" />
-                </g>
-                <g fill="currentColor" fill-opacity="0.82">
-                  <circle cx="36" cy="18" r="3.2" />
-                  <circle cx="56" cy="18" r="3.2" />
-                  <circle cx="63" cy="32" r="3.2" />
-                  <circle cx="46" cy="41" r="3.2" />
-                  <circle cx="29" cy="32" r="3.2" />
-                  <circle cx="124" cy="18" r="3.2" />
-                  <circle cx="144" cy="18" r="3.2" />
-                  <circle cx="151" cy="32" r="3.2" />
-                  <circle cx="134" cy="41" r="3.2" />
-                  <circle cx="117" cy="32" r="3.2" />
-                  <circle cx="36" cy="59" r="3.2" />
-                  <circle cx="56" cy="59" r="3.2" />
-                  <circle cx="63" cy="73" r="3.2" />
-                  <circle cx="46" cy="82" r="3.2" />
-                  <circle cx="29" cy="73" r="3.2" />
-                  <circle cx="124" cy="59" r="3.2" />
-                  <circle cx="144" cy="59" r="3.2" />
-                  <circle cx="151" cy="73" r="3.2" />
-                  <circle cx="134" cy="82" r="3.2" />
-                  <circle cx="117" cy="73" r="3.2" />
-                </g>
-                <circle cx="134" cy="28" r="4.5" fill="#FFFDF9" stroke="currentColor" stroke-width="1.2" />
-              </svg>
-            </div>
-            <div class="font-bold text-base text-ink mb-1">Semi-Isolated Pockets</div>
-          </div>
-          <p class="text-xs text-muted leading-relaxed">
-            Partially separated pockets give quirky, unconventional ideas room to mature before facing crowd-wide pressure.
-          </p>
-        </button>
-      </div>
-    </section>
-
-    <!-- Live Tipping Point & Archetype Detector Banner -->
-    <section aria-live="polite" id="tippingBanner" class="bg-paper border-2 border-choosing/30 rounded-2xl p-4 sm:p-5 shadow-sm transition-colors duration-300">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="space-y-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="detectedBadge" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-100 text-choosing">
-              <span class="w-2 h-2 rounded-full bg-current"></span>
-              <span>Detected Pattern: Choosing (Egalitarian Mesh)</span>
-            </span>
-            <span id="customTag" class="hidden text-xs font-medium px-2 py-0.5 rounded-md bg-amber-100 text-amber-900">
-              Custom Slider Mix
-            </span>
-          </div>
-          <p id="tippingSummary" class="text-sm sm:text-base font-medium text-ink">
-            Voices are balanced and links are evenly spread—great for pooling independent judgment without one loud hub dominating.
-          </p>
-        </div>
-
-        <div id="warningCallout" class="hidden md:max-w-sm shrink-0 bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed">
-          <strong class="font-bold">⚠️ Warning:</strong> Becomes the <span class="underline font-semibold">“Groupthink Trap”</span> if used for Choosing or Creativity!
-        </div>
-      </div>
-      <div id="warningCalloutMobile" class="md:hidden hidden mt-3 bg-amber-50 border border-amber-300 text-amber-950 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed">
-        <strong class="font-bold">⚠️ Warning:</strong> Becomes the <span class="underline font-semibold">“Groupthink Trap”</span> if used for Choosing or Creativity!
-      </div>
-    </section>
-
-    <!-- Main Workspace: Left Canvas & Spread Controls | Right Sliders & Metrics -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- Left Column (7 cols): Persistent Node Sandbox + Click-to-Spread Simulation -->
-      <div class="lg:col-span-7 space-y-4">
-        <div class="bg-paper border border-borderWarm rounded-2xl p-4 sm:p-5 shadow-sm">
-          <div class="flex flex-col gap-3.5 mb-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="text-lg sm:text-xl font-bold text-ink">Click Any Person to Seed a Ripple</h2>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <button type="button" id="shufflePeopleBtn"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-amber-100/70 text-ink border border-borderWarm transition cursor-pointer"
-                  title="Generate a fresh set of people arranged into gentle neighborhood clusters">
-                  <span>🔀 Shuffle People</span>
-                </button>
-                <button type="button" id="resetRippleBtn"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-stone-200/70 text-ink border border-borderWarm transition cursor-pointer"
-                  title="Clear the active spread wave back to zero">
-                  <span>↺ Reset Ripple</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- People Count Slider + Spread Mode Toggle -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-3 border-t border-borderWarm/80 items-center">
-              <div class="sm:col-span-5 bg-cream/80 border border-borderWarm/80 rounded-xl px-3.5 py-2.5">
-                <div class="flex items-center justify-between text-xs mb-1">
-                  <label for="nodeCountSlider" class="font-semibold text-ink" title="How many people are in the group right now (stays put when switching presets!)">
-                    People (Nodes)
-                  </label>
-                  <span id="nodeCountValue" class="font-bold text-sm text-ink tabular-nums">30</span>
-                </div>
-                <input id="nodeCountSlider" type="range" min="10" max="100" value="30" class="sandbox-slider" />
-                <div class="flex justify-between text-[11px] text-muted mt-1">
-                  <span>10 (Intimate)</span>
-                  <span>100 (Crowd)</span>
-                </div>
-              </div>
-
-              <!-- Simple vs Complex Contagion Switcher -->
-              <div class="sm:col-span-7 bg-cream/80 border border-borderWarm/80 rounded-xl p-2 flex flex-col gap-1.5 relative">
-                <div class="flex items-center justify-between gap-2 px-1.5">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-bold text-ink">Spread Mode</span>
-                    <button type="button" id="spreadInfoBtn" aria-expanded="false" aria-controls="spreadInfoPopover"
-                      class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-paper border border-borderWarm text-muted hover:text-ink hover:border-ink/40 transition cursor-pointer"
-                      title="Hover or click to read what Simple vs. Complex spread really means">
-                      <span>ⓘ What this means</span>
-                    </button>
-                  </div>
-                  <span id="spreadStepBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold text-muted tabular-nums">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
-                    Step <span id="stepCountVal">0</span> • <span id="adoptionPctVal">0%</span> active
-                  </span>
-                </div>
-
-                <!-- Compact Hover/Click Info Popover -->
-                <div id="spreadInfoPopover" role="region" aria-label="Spread Mode Explanation"
-                  class="hidden z-20 bg-paper border border-borderWarm shadow-lg rounded-xl p-3 text-[11px] text-muted leading-relaxed">
-                  <p class="mb-1.5">
-                    <strong class="text-ink">Simple Spread (1 peer):</strong> Low-cost facts, news, or standards—hearing it once from a single contact can be enough.
-                  </p>
-                  <p class="mb-1.5">
-                    <strong class="text-ink">Complex Spread (2+ or 30%+ peers):</strong> Trust-heavy habits or risky moves—people usually look for reinforcement from multiple peers.
-                  </p>
-                  <p class="text-ink/85 bg-amber-50/90 border border-amber-200/80 rounded-lg px-2.5 py-1.5">
-                    <strong>In <em>Goodthink</em>:</strong> A single wave from one dot is only part of the story—crowds also succeed through independent judgment and sheltered pockets where diverse ideas can mature.
-                  </p>
-                </div>
-
-                <div class="grid grid-cols-2 gap-1.5" role="group" aria-label="Spread Mode">
-                  <button type="button" id="modeSimpleBtn" data-mode="simple"
-                    class="spread-mode-btn px-3 py-2 rounded-lg text-left transition cursor-pointer border border-ink bg-ink text-paper">
-                    <div class="text-xs font-bold">Simple Spread</div>
-                    <div class="text-[11px] opacity-85 leading-tight">1 peer needed • Like hearing news or a standard</div>
-                  </button>
-                  <button type="button" id="modeComplexBtn" data-mode="complex"
-                    class="spread-mode-btn px-3 py-2 rounded-lg text-left transition cursor-pointer border border-borderWarm bg-paper text-ink hover:bg-amber-50">
-                    <div class="text-xs font-bold">Complex Spread</div>
-                    <div class="text-[11px] text-muted leading-tight">2+ or 30%+ peers • Like trusting a new habit</div>
-                  </button>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-2 px-1 pt-0.5">
-                  <button type="button" id="sparkDualIdeasBtn"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-paper hover:bg-purple-50 text-ink border border-borderWarm transition cursor-pointer"
-                    title="Seed a Red idea and a Blue idea in separate parts of the crowd—watch where they stay apart or blend into Purple">
-                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
-                    <span>+</span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span>
-                    <span>Spark Red + Blue Ideas</span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block"></span>
-                  </button>
-                  <span class="text-[11px] text-muted">Overlap blends into <strong class="text-purple-700">purple</strong></span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Canvas Container -->
-          <div class="canvas-shell border border-borderWarm" id="canvasContainer">
-            <canvas id="networkCanvas"></canvas>
-
-            <!-- Floating Plain-English Node Tooltip -->
-            <div id="nodeTooltip" class="opacity-0 fixed bg-ink/95 text-paper text-xs rounded-xl px-3 py-2 shadow-lg max-w-[230px] border border-white/15">
-              <div id="tooltipName" class="font-bold text-amber-300 mb-0.5">Person #1</div>
-              <div id="tooltipStats" class="leading-snug text-paper/95">Connected to 4 peers • Local neighborhood tightness: High</div>
-              <div id="tooltipAction" class="text-[11px] text-amber-200/85 mt-1">Click to start ripple here</div>
-            </div>
-          </div>
-
-          <!-- Canvas Helper Legend & Subtle Structural-Lens Note -->
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="inline-flex items-center gap-1.5">
-                <span class="w-3 h-3 rounded-full bg-slate-400 inline-block"></span>
-                <span>Unreached</span>
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="w-3 h-3 rounded-full bg-amber-400 ring-2 ring-amber-200 inline-block"></span>
-                <span>Single Wave</span>
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
-                <span class="w-3 h-3 rounded-full bg-sky-500 -ml-1.5 inline-block"></span>
-                <span class="w-3 h-3 rounded-full bg-purple-600 -ml-1.5 inline-block"></span>
-                <span>Red + Blue → Purple Blend</span>
-              </span>
-              <span class="inline-flex items-center gap-1.5">
-                <span class="w-4 h-4 rounded-full border-2 border-ink/60 bg-slate-300 inline-flex items-center justify-center text-[9px] font-bold">★</span>
-                <span>Bigger/glowing = more influence ("megaphone" hub)</span>
-              </span>
-            </div>
-            <span id="spreadStatusText" class="font-medium text-ink">Ready — click any circle to spark a ripple.</span>
-          </div>
-
-          <p class="mt-2 text-[11px] text-muted/90 leading-relaxed">
-            <em>Structural lens note:</em> This ripple view highlights peer reinforcement thresholds and bridge/cluster topology rather than full interdependent learning over time or multi-opinion dynamics.
-          </p>
-        </div>
-      </div>
-
-      <!-- Right Column (5 cols): 4 Beginner-Friendly Sliders + 4 Dual-Labeled Metrics -->
-      <div class="lg:col-span-5 space-y-4">
-
-        <!-- Beginner-Friendly Wiring Sliders -->
-        <section class="bg-paper border border-borderWarm rounded-2xl p-4 sm:p-5 shadow-sm" aria-labelledby="sliders-heading">
-          <div class="mb-3.5">
-            <h2 id="sliders-heading" class="text-lg sm:text-xl font-bold text-ink">Shape How the Crowd Connects</h2>
-            <p class="text-xs text-muted mt-0.5">Drag any slider to rewire the same people in real time.</p>
-          </div>
-
-          <div class="space-y-4">
-            <div class="bg-cream/75 border border-borderWarm/80 rounded-xl p-3">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <label for="sliderCentralization" class="text-xs sm:text-sm font-bold text-ink"
-                  title="Controls whether everyone shares influence evenly or 1–2 central hubs act like loud megaphones.">
-                  Centralization
-                  <span class="font-normal text-muted">• Equal Voices ↔ One Loud Megaphone</span>
-                </label>
-                <span id="valCentralization" class="text-xs font-bold px-2 py-0.5 rounded-md bg-paper border border-borderWarm tabular-nums">12%</span>
-              </div>
-              <input id="sliderCentralization" type="range" min="0" max="100" value="12" class="sandbox-slider" />
-              <div class="flex justify-between text-[11px] text-muted mt-1">
-                <span>Peer-to-peer</span>
-                <span>Star / Megaphone hub</span>
-              </div>
-            </div>
-
-            <div class="bg-cream/75 border border-borderWarm/80 rounded-xl p-3">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <label for="sliderClustering" class="text-xs sm:text-sm font-bold text-ink"
-                  title="Controls whether your friends are also friends with each other (cozy cliques) or spread out (open mix).">
-                  Clustering Coefficient
-                  <span class="font-normal text-muted">• Open Mix ↔ Cozy Cliques</span>
-                </label>
-                <span id="valClustering" class="text-xs font-bold px-2 py-0.5 rounded-md bg-paper border border-borderWarm tabular-nums">30%</span>
-              </div>
-              <input id="sliderClustering" type="range" min="0" max="100" value="30" class="sandbox-slider" />
-              <div class="flex justify-between text-[11px] text-muted mt-1">
-                <span>Scattered links</span>
-                <span>Tight friend triangles</span>
-              </div>
-            </div>
-
-            <div class="bg-cream/75 border border-borderWarm/80 rounded-xl p-3">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <label for="sliderBridgeWidth" class="text-xs sm:text-sm font-bold text-ink"
-                  title="Controls how many overlapping connections link different neighborhood clusters together.">
-                  Bridge Width (Cross-Group Ties)
-                  <span class="font-normal text-muted">• Separate Islands ↔ Wide Bridges</span>
-                </label>
-                <span id="valBridgeWidth" class="text-xs font-bold px-2 py-0.5 rounded-md bg-paper border border-borderWarm tabular-nums">55%</span>
-              </div>
-              <input id="sliderBridgeWidth" type="range" min="0" max="100" value="55" class="sandbox-slider" />
-              <div class="flex justify-between text-[11px] text-muted mt-1">
-                <span>Isolated pockets</span>
-                <span>Many overlapping bridges</span>
-              </div>
-            </div>
-
-            <div class="bg-cream/75 border border-borderWarm/80 rounded-xl p-3">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <label for="sliderDensity" class="text-xs sm:text-sm font-bold text-ink"
-                  title="Controls how many friendships/links each person has on average.">
-                  Connection Density (Avg. Degree)
-                  <span class="font-normal text-muted">• Sparse Links ↔ Busy Web</span>
-                </label>
-                <span id="valDensity" class="text-xs font-bold px-2 py-0.5 rounded-md bg-paper border border-borderWarm tabular-nums">4.5</span>
-              </div>
-              <input id="sliderDensity" type="range" min="1.0" max="10.0" step="0.5" value="4.5" class="sandbox-slider" />
-              <div class="flex justify-between text-[11px] text-muted mt-1">
-                <span>1.0 link / person</span>
-                <span>10.0 links / person</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Dual-Labeled Metrics Cards -->
-        <section class="bg-paper border border-borderWarm rounded-2xl p-4 sm:p-5 shadow-sm" aria-label="Network Metrics">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-muted">Live Group Readout</h3>
-            <span class="text-[11px] text-muted">Jargon + Plain English</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div class="bg-cream/80 border border-borderWarm/80 rounded-xl p-3" title="How much influence is concentrated in 1–2 top people vs. shared evenly.">
-              <div class="text-[11px] font-semibold text-muted uppercase tracking-wide">Centralization %</div>
-              <div class="text-xs font-bold text-ink mb-1">Megaphone Effect</div>
-              <div id="metricCentralization" class="text-xl font-bold text-ink tabular-nums">12%</div>
-            </div>
-
-            <div class="bg-cream/80 border border-borderWarm/80 rounded-xl p-3" title="How often two people connected to the same person are also connected to each other.">
-              <div class="text-[11px] font-semibold text-muted uppercase tracking-wide">Clustering Coeff.</div>
-              <div class="text-xs font-bold text-ink mb-1">Clique Tightness</div>
-              <div id="metricClustering" class="text-xl font-bold text-ink tabular-nums">0.30</div>
-            </div>
-
-            <div class="bg-cream/80 border border-borderWarm/80 rounded-xl p-3" title="Average number of steps/intros it takes for a message to travel between two people (via BFS).">
-              <div class="text-[11px] font-semibold text-muted uppercase tracking-wide">Avg. Shortest Path</div>
-              <div class="text-xs font-bold text-ink mb-1">Hops Apart</div>
-              <div id="metricPathLength" class="text-xl font-bold text-ink tabular-nums">2.4</div>
-            </div>
-
-            <div class="bg-cream/80 border border-borderWarm/80 rounded-xl p-3" title="Average number of direct connections each person has.">
-              <div class="text-[11px] font-semibold text-muted uppercase tracking-wide">Avg. Degree</div>
-              <div class="text-xs font-bold text-ink mb-1">Connections / Person</div>
-              <div id="metricAvgDegree" class="text-xl font-bold text-ink tabular-nums">4.5</div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
-
-    <!-- Dynamic Story Card + Quick Cheat-Sheet Table -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6" aria-labelledby="guide-heading">
-      <div class="lg:col-span-5 bg-paper border border-borderWarm rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-muted">Field Guide Story</span>
-            <span id="storyArchetypePill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-choosing">1. Choosing</span>
-          </div>
-          <h2 id="guide-heading" class="text-xl font-bold text-ink mb-3">Why This Wiring Matters</h2>
-
-          <div class="space-y-3.5 text-sm leading-relaxed">
-            <div class="bg-cream/70 rounded-xl p-3 border border-borderWarm/60">
-              <div class="font-bold text-ink text-xs uppercase tracking-wide mb-0.5">🎯 The Goal</div>
-              <p id="storyGoal" class="text-muted">Pool independent estimates or judgments so the group lands on the most accurate answer.</p>
-            </div>
-
-            <div class="bg-cream/70 rounded-xl p-3 border border-borderWarm/60">
-              <div class="font-bold text-ink text-xs uppercase tracking-wide mb-0.5">⚙️ Why This Wiring Works</div>
-              <p id="storyWorks" class="text-muted">Balanced connections prevent any single loud voice from overpowering the group’s collective wisdom.</p>
-            </div>
-
-            <div class="bg-cream/70 rounded-xl p-3 border border-borderWarm/60">
-              <div class="font-bold text-ink text-xs uppercase tracking-wide mb-0.5">⚡ When It Backfires</div>
-              <p id="storyBackfires" class="text-muted">If links are too sparse or noisy rumors spread unchecked via simple contagion, errors can still echo across the group.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="lg:col-span-7 bg-paper border border-borderWarm rounded-2xl p-5 sm:p-6 shadow-sm">
-        <div class="mb-3">
-          <span class="text-xs font-bold uppercase tracking-wider text-muted">Cheat Sheet</span>
-          <h3 class="text-xl font-bold text-ink">All 4 Collective Intelligence Challenges at a Glance</h3>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b-2 border-borderWarm text-muted">
-                <th class="py-2.5 pr-3 font-bold">Challenge</th>
-                <th class="py-2.5 px-3 font-bold">Best Network Shape</th>
-                <th class="py-2.5 px-3 font-bold">Spread Dynamic</th>
-                <th class="py-2.5 pl-3 font-bold">Watch Out For</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-borderWarm/70">
-              <tr class="hover:bg-cream/60 transition">
-                <td class="py-3 pr-3 font-bold text-choosing whitespace-nowrap">1. Choosing</td>
-                <td class="py-3 px-3 text-ink">Egalitarian Mesh (balanced links)</td>
-                <td class="py-3 px-3 text-muted">Independent weighing of signals</td>
-                <td class="py-3 pl-3 text-muted">Loud hubs &amp; herd cascades</td>
-              </tr>
-              <tr class="hover:bg-cream/60 transition">
-                <td class="py-3 pr-3 font-bold text-coordination whitespace-nowrap">2. Coordination</td>
-                <td class="py-3 px-3 text-ink">Centralized Hub (1–2 broadcast hubs)</td>
-                <td class="py-3 px-3 text-muted">Fast <em>simple</em> spread from center</td>
-                <td class="py-3 pl-3 text-muted">Groupthink trap on complex tasks</td>
-              </tr>
-              <tr class="hover:bg-cream/60 transition">
-                <td class="py-3 pr-3 font-bold text-cooperation whitespace-nowrap">3. Cooperation</td>
-                <td class="py-3 px-3 text-ink">Tight Clusters + Wide Bridges</td>
-                <td class="py-3 px-3 text-muted"><em>Complex</em> spread (multi-peer trust)</td>
-                <td class="py-3 pl-3 text-muted">Thin single bridges failing</td>
-              </tr>
-              <tr class="hover:bg-cream/60 transition">
-                <td class="py-3 pr-3 font-bold text-creativity whitespace-nowrap">4. Creativity</td>
-                <td class="py-3 px-3 text-ink">Semi-Isolated Pockets</td>
-                <td class="py-3 px-3 text-muted">Slow, sheltered local incubation</td>
-                <td class="py-3 pl-3 text-muted">Premature conformity or total isolation</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- References, Podcast Link & Credits Footer -->
-    <footer class="bg-paper border border-borderWarm rounded-2xl p-5 sm:p-6 text-xs sm:text-sm text-muted">
-      <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
-        <div class="max-w-xl space-y-1.5">
-          <div class="font-bold text-ink text-sm">References, Reading &amp; Credits</div>
-          <p class="leading-relaxed">
-            An unofficial, beginner-friendly sandbox exploring network structure and collective intelligence. Everything runs locally in your browser with no external graph or simulation libraries.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
-          <div>
-            <a href="https://direct.mit.edu/books/book/6226/GoodthinkThe-New-Science-of-Collective" target="_blank" rel="noopener noreferrer"
-              class="font-semibold text-ink hover:text-choosing underline decoration-borderWarm hover:decoration-ink underline-offset-4 transition">
-              ↗ Goodthink: The New Science of Collective Intelligence (MIT Press, 2026)
-            </a>
-            <p class="text-xs text-muted mt-0.5">Damon Centola’s book on how network structure shapes choosing, coordination, cooperation, and creativity.</p>
-          </div>
-
-          <div>
-            <a href="https://www.asc.upenn.edu/people/faculty/damon-centola-phd" target="_blank" rel="noopener noreferrer"
-              class="font-semibold text-ink hover:text-choosing underline decoration-borderWarm hover:decoration-ink underline-offset-4 transition">
-              ↗ Damon Centola, Ph.D. — Annenberg School Faculty Profile (UPenn)
-            </a>
-            <p class="text-xs text-muted mt-0.5">Overview of Centola’s research, Network Dynamics Group leadership, books, and publications.</p>
-          </div>
-
-          <div>
-            <a href="https://penntoday.upenn.edu/news/damon-centola-secret-smarter-teams-how-you-connect-them" target="_blank" rel="noopener noreferrer"
-              class="font-semibold text-ink hover:text-choosing underline decoration-borderWarm hover:decoration-ink underline-offset-4 transition">
-              ↗ Penn Today: Damon Centola on Smarter Teams &amp; Network Connections
-            </a>
-            <p class="text-xs text-muted mt-0.5">University of Pennsylvania feature on how connection patterns shape team intelligence and problem-solving.</p>
-          </div>
-
-          <!-- Podcast interview placed directly after the University of Pennsylvania feature article -->
-          <div>
-            <a href="https://youtu.be/u4Dl1raWCR8?si=dg7MgxpOiDfKxKpc" target="_blank" rel="noopener noreferrer"
-              class="font-semibold text-ink hover:text-choosing underline decoration-borderWarm hover:decoration-ink underline-offset-4 transition">
-              ↗ Good Think: The Science of Smarter Teams: Damon Centola (Podcast Interview)
-            </a>
-            <p class="text-xs text-muted mt-0.5">Podcast conversation with Damon Centola discussing <em>Goodthink</em>, structural learning, and smarter teams.</p>
-          </div>
-
-          <div>
-            <a href="https://ncase.me/crowds/" target="_blank" rel="noopener noreferrer"
-              class="font-semibold text-ink hover:text-choosing underline decoration-borderWarm hover:decoration-ink underline-offset-4 transition">
-              ↗ Nicky Case: The Wisdom and/or Madness of Crowds
-            </a>
-            <p class="text-xs text-muted mt-0.5">Interactive visual exploration of crowd dynamics that inspired this sandbox’s playful, hands-on approach.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Creator Attribution on Main Page -->
-      <div class="mt-5 pt-4 border-t border-borderWarm/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span>Built by</span>
-          <strong class="text-ink">Z (Zhijing Eu)</strong>
-          <a href="https://zhijingeu.github.io/" target="_blank" rel="noopener noreferrer"
-            aria-label="Z (Zhijing Eu) personal website"
-            title="Visit Zhijing Eu's personal website (https://zhijingeu.github.io/)"
-            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cream border border-borderWarm text-ink font-medium hover:border-ink/40 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5 text-choosing" aria-hidden="true">
-              <path d="M12.232 4.232a2.5 2.5 0 0 1 3.536 3.536l-1.225 1.224a.75.75 0 0 0 1.061 1.06l1.224-1.224a4 4 0 0 0-5.656-5.656l-3 3a4 4 0 0 0 .225 5.865.75.75 0 0 0 .977-1.138 2.5 2.5 0 0 1-.142-3.667l3-3Z" />
-              <path d="M11.603 7.963a.75.75 0 0 0-.977 1.138 2.5 2.5 0 0 1 .142 3.667l-3 3a2.5 2.5 0 0 1-3.536-3.536l1.225-1.224a.75.75 0 0 0-1.061-1.06l-1.224 1.224a4 4 0 1 0 5.656 5.656l3-3a4 4 0 0 0-.225-5.865Z" />
-            </svg>
-            <span>zhijingeu.github.io</span>
-          </a>
-        </div>
-        <div>
-          Note: The key ideas come from <strong class="text-ink">Damon Centola’s</strong> <em>Goodthink</em>, not mine.
-        </div>
-      </div>
-    </footer>
-
-    <!-- Bottom Tab: Find out how this site was made... -->
-    <section aria-label="How this site was made" class="bg-paper border border-borderWarm rounded-2xl p-4 sm:p-5 shadow-sm">
-      <div class="flex items-center justify-between gap-3">
-        <button type="button" id="howMadeTabBtn" aria-expanded="false" aria-controls="howMadeTabPanel"
-          class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-ink hover:text-choosing transition cursor-pointer">
-          <span>Find out how this site was made...</span>
-          <span id="howMadeChevron" aria-hidden="true" class="text-muted transition-transform duration-200">▾</span>
-        </button>
-        <span class="text-[11px] text-muted">Behind-the-scenes tab</span>
-      </div>
-
-      <div id="howMadeTabPanel" role="region" aria-labelledby="howMadeTabBtn"
-        class="hidden mt-4 pt-4 border-t border-borderWarm/80 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs leading-relaxed text-muted">
-        <div class="bg-cream/75 border border-borderWarm/70 rounded-xl p-3.5">
-          <div class="font-bold text-ink text-xs uppercase tracking-wide mb-1">AI &amp; Model</div>
-          <p>
-            Co-built interactively with <strong class="text-ink">Gemini</strong> running <strong class="text-ink">Gemini 3 Flash</strong>, iterating on layouts, visual metaphors, and network behavior step by step.
-          </p>
-        </div>
-
-        <div class="bg-cream/75 border border-borderWarm/70 rounded-xl p-3.5">
-          <div class="font-bold text-ink text-xs uppercase tracking-wide mb-1">Technical Stack</div>
-          <p>
-            Single standalone HTML file using <strong class="text-ink">HTML5 Canvas</strong>, <strong class="text-ink">Tailwind CSS</strong> (via CDN), and <strong class="text-ink">vanilla JavaScript</strong>—no external graph, simulation, or charting libraries.
-          </p>
-        </div>
-
-        <div class="bg-cream/75 border border-borderWarm/70 rounded-xl p-3.5">
-          <div class="font-bold text-ink text-xs uppercase tracking-wide mb-1">How the Algorithm Works</div>
-          <p>
-            People stay anchored in gentle neighborhood clusters while edges rewire by slider/preset rules; BFS computes shortest hop distances, triangle counts measure clustering, and step ticks advance Simple (1-peer) or Complex (2+ or 30%+ peers) spread as well as Red + Blue → Purple blending.
-          </p>
-        </div>
-      </div>
-
-      <p class="mt-3 pt-3 border-t border-borderWarm/60 text-xs text-muted">
-          Lots more info on how the code &amp; algorithms work and how this site was built at the
-          <a href="https://github.com/ZhijingEu/goodthink-network-visualizer" target="_blank" rel="noopener noreferrer" class="font-semibold text-ink underline hover:text-choosing">GitHub repo</a>.
-      </p>  
-    </section>
-  </main>
-
-  <script>
-    /**
-     * =========================================================================
-     * HOW CROWDS GET SMART: AN INTERACTIVE NETWORK VISUALIZER
-     * Pure HTML5 Canvas + Vanilla JavaScript Sandbox (Zero External Graph Libs)
-     * =========================================================================
-     * Reviewer Guide to Key Subsystems:
-     * 1. Archetype & Story Metadata (`ARCHETYPES`): Defines the 4 Goodthink
-     *    patterns (Choosing, Coordination, Cooperation, Creativity) plus a
-     *    Fragmented warning regime.
-     * 2. Persistent People & Cluster Anchors (`generatePeople`, `getClusterCenters`,
-     *    `updatePixelPositions`): Keeps node positions anchored inside 3–4 local
-     *    neighborhood pockets when rewiring edges or changing presets.
-     * 3. Rewiring Engine (`rebuildEdgesAndInfluence`): Converts sliders/presets
-     *    into edges (`state.edges` & `state.adjacency`) and hub influence scores.
-     * 4. BFS & Graph Metrics (`computeNetworkMetrics`, `detectArchetype`):
-     *    Uses Breadth-First Search (BFS) for shortest hop paths, measures
-     *    clustering and centralization, and detects the active regime.
-     * 5. Contagion & Dual-Idea Spread (`seedRippleAt`, `stepRipple`,
-     *    `seedDualIdeas`, `stepDualRipple`): Simulates step-by-step adoption
-     *    under Simple vs. Complex peer thresholds and Red + Blue -> Purple mixing.
-     * 6. Canvas Renderer & UI Bindings (`drawFrame`, `bindEvents`, `init`).
-     * =========================================================================
-     */
-    (function () {
-      'use strict';
-
-      // --- 1. Archetype Metadata & Story Definitions ---
-      const ARCHETYPES = {
-        choosing: {
-          label: 'Choosing (Egalitarian Mesh)',
-          shortLabel: '1. Choosing',
-          color: '#2563EB',
-          badgeBg: 'bg-blue-100',
-          badgeText: 'text-choosing',
-          borderClass: 'border-choosing/40',
-          summary: 'Everyone has balanced, comparable influence—ideal for pooling independent guesses to find the right answer.',
-          goal: 'Pool independent judgments or estimates so the crowd converges on the most accurate answer.',
-          works: 'Balanced connections prevent any single loud voice from overpowering the group’s collective wisdom.',
-          backfires: 'If links are too sparse or noisy rumors spread unchecked via simple contagion, errors can still echo across the group.',
-          warning: false,
-          params: { centralization: 12, clustering: 30, bridgeWidth: 55, density: 4.5 }
-        },
-        coordination: {
-          label: 'Coordination (Centralized Hub)',
-          shortLabel: '2. Coordination',
-          color: '#0D9488',
-          badgeBg: 'bg-teal-100',
-          badgeText: 'text-coordination',
-          borderClass: 'border-coordination/40',
-          summary: '1–2 central "firehose" hubs broadcast rapidly to everyone—great for getting everyone onto the exact same standard.',
-          goal: 'Get everyone aligned on a shared standard, format, time, or protocol as quickly as possible.',
-          works: 'Central hubs act like a broadcast tower, shrinking path lengths so the whole group locks onto one standard fast.',
-          backfires: '⚠️ Warning: Becomes the “Groupthink Trap” if used for Choosing or Creativity—hubs drown out diverse viewpoints!',
-          warning: true,
-          params: { centralization: 88, clustering: 18, bridgeWidth: 65, density: 4.5 }
-        },
-        cooperation: {
-          label: 'Cooperation (Tight Clusters + Wide Bridges)',
-          shortLabel: '3. Cooperation',
-          color: '#D9483B',
-          badgeBg: 'bg-red-100',
-          badgeText: 'text-cooperation',
-          borderClass: 'border-cooperation/40',
-          summary: 'Cozy local cliques joined by wide, multi-strand bridges let risky, trust-heavy habits cross between groups.',
-          goal: 'Build and spread cooperative norms, mutual aid, or risky habits that require social proof and trust.',
-          works: 'Local clusters reinforce trust, while wide bridges provide multiple overlapping ties so complex contagion can cross.',
-          backfires: 'If bridges are too narrow (just 1 thin tie), people hesitate to adopt risky behaviors alone and trust stalls.',
-          warning: false,
-          params: { centralization: 18, clustering: 78, bridgeWidth: 85, density: 5.5 }
-        },
-        creativity: {
-          label: 'Creativity (Semi-Isolated Pockets)',
-          shortLabel: '4. Creativity',
-          color: '#7C3AED',
-          badgeBg: 'bg-purple-100',
-          badgeText: 'text-creativity',
-          borderClass: 'border-creativity/40',
-          summary: 'Semi-isolated pockets give unconventional ideas breathing room before facing broader crowd pressure.',
-          goal: 'Spark novel, unusual, or counter-intuitive ideas that might be dismissed too early in a crowded room.',
-          works: 'Partial isolation and longer paths shield quirky experiments while they mature inside smaller pockets.',
-          backfires: 'Too much isolation traps great ideas in a silo; too much connection crushes weird ideas under early conformity.',
-          warning: false,
-          params: { centralization: 20, clustering: 72, bridgeWidth: 15, density: 4.0 }
-        },
-        fragmented: {
-          label: 'Fragmented / Disconnected Crowd',
-          shortLabel: 'Fragmented',
-          color: '#B45309',
-          badgeBg: 'bg-amber-100',
-          badgeText: 'text-fragmented',
-          borderClass: 'border-amber-400',
-          summary: 'Connections are too sparse—the group is broken into disconnected islands where ideas cannot reach everyone.',
-          goal: 'Keep the community connected enough that helpful discoveries and coordination signals can travel.',
-          works: 'Right now, sparse links leave many people cut off from the rest of the network.',
-          backfires: 'Ideas hit a wall at disconnected edges—try raising Connection Density (Avg. Degree) or Bridge Width.',
-          warning: false,
-          params: null
-        }
-      };
-
-      const SAMPLE_NAMES = [
-        'Maya', 'Leo', 'Priya', 'Samir', 'Chloe', 'Mateo', 'Nadia', 'Kenji', 'Tessa', 'Omar',
-        'Zoe', 'Tariq', 'Hannah', 'Jonah', 'Amina', 'Lucas', 'Sora', 'Elena', 'Caleb', 'Mei',
-        'Rohan', 'Iris', 'Diego', 'Freya', 'Kofi', 'Nina', 'Arjun', 'Clara', 'Dev', 'Vera'
-      ];
-
-      function getPersonName(index) {
-        const base = SAMPLE_NAMES[index % SAMPLE_NAMES.length];
-        const cycle = Math.floor(index / SAMPLE_NAMES.length);
-        return cycle > 0 ? `${base} #${index + 1}` : `${base} (${index + 1})`;
-      }
-
-      // Compute normalized [0..1] cluster centers so node neighborhoods stay readable
-      function getClusterCenters(count) {
-        if (count <= 18) {
-          return [
-            { x: 0.27, y: 0.34 },
-            { x: 0.73, y: 0.34 },
-            { x: 0.50, y: 0.72 }
-          ];
-        }
-        return [
-          { x: 0.26, y: 0.30 },
-          { x: 0.74, y: 0.30 },
-          { x: 0.28, y: 0.72 },
-          { x: 0.72, y: 0.72 }
-        ];
-      }
-
-      // --- 2. Application State ---
-      const state = {
-        nodeCount: 30,
-        centralization: 12,
-        clustering: 30,
-        bridgeWidth: 55,
-        density: 4.5,
-        spreadMode: 'simple', // 'simple' | 'complex'
-        activePreset: 'choosing',
-        isCustomMix: false,
-
-        people: [],
-        edges: [],
-        adjacency: [],
-
-        rippleActive: false,
-        rippleStep: 0,
-        rippleTimer: null,
-        lastSeedIndex: null,
-
-        metrics: {
-          centralizationPct: 12,
-          clusteringCoeff: 0.3,
-          avgPathLength: 2.5,
-          avgDegree: 4.5,
-          connectedRatio: 1.0
-        },
-
-        hoveredNode: -1,
-        canvasWidth: 800,
-        canvasHeight: 460,
-        dpr: 1
-      };
-
-      // --- DOM References ---
-      const dom = {
-        canvas: document.getElementById('networkCanvas'),
-        canvasContainer: document.getElementById('canvasContainer'),
-        tooltip: document.getElementById('nodeTooltip'),
-        tooltipName: document.getElementById('tooltipName'),
-        tooltipStats: document.getElementById('tooltipStats'),
-        tooltipAction: document.getElementById('tooltipAction'),
-
-        nodeCountSlider: document.getElementById('nodeCountSlider'),
-        nodeCountValue: document.getElementById('nodeCountValue'),
-        shufflePeopleBtn: document.getElementById('shufflePeopleBtn'),
-        resetRippleBtn: document.getElementById('resetRippleBtn'),
-
-        modeSimpleBtn: document.getElementById('modeSimpleBtn'),
-        modeComplexBtn: document.getElementById('modeComplexBtn'),
-        spreadInfoBtn: document.getElementById('spreadInfoBtn'),
-        spreadInfoPopover: document.getElementById('spreadInfoPopover'),
-        sparkDualIdeasBtn: document.getElementById('sparkDualIdeasBtn'),
-        stepCountVal: document.getElementById('stepCountVal'),
-        adoptionPctVal: document.getElementById('adoptionPctVal'),
-        spreadStatusText: document.getElementById('spreadStatusText'),
-
-        sliderCentralization: document.getElementById('sliderCentralization'),
-        sliderClustering: document.getElementById('sliderClustering'),
-        sliderBridgeWidth: document.getElementById('sliderBridgeWidth'),
-        sliderDensity: document.getElementById('sliderDensity'),
-
-        valCentralization: document.getElementById('valCentralization'),
-        valClustering: document.getElementById('valClustering'),
-        valBridgeWidth: document.getElementById('valBridgeWidth'),
-        valDensity: document.getElementById('valDensity'),
-
-        metricCentralization: document.getElementById('metricCentralization'),
-        metricClustering: document.getElementById('metricClustering'),
-        metricPathLength: document.getElementById('metricPathLength'),
-        metricAvgDegree: document.getElementById('metricAvgDegree'),
-
-        tippingBanner: document.getElementById('tippingBanner'),
-        detectedBadge: document.getElementById('detectedBadge'),
-        customTag: document.getElementById('customTag'),
-        tippingSummary: document.getElementById('tippingSummary'),
-        warningCallout: document.getElementById('warningCallout'),
-        warningCalloutMobile: document.getElementById('warningCalloutMobile'),
-
-        storyArchetypePill: document.getElementById('storyArchetypePill'),
-        storyGoal: document.getElementById('storyGoal'),
-        storyWorks: document.getElementById('storyWorks'),
-        storyBackfires: document.getElementById('storyBackfires'),
-
-        presetButtons: Array.from(document.querySelectorAll('.preset-card'))
-      };
-
-      const ctx = dom.canvas.getContext('2d');
-
-      // --- 3. Persistent People Generation & Pixel Mapping ---
-      function generatePeople(count) {
-        const clusterCount = count <= 18 ? 3 : 4;
-        const centers = getClusterCenters(count);
-        const people = [];
-
-        for (let i = 0; i < count; i++) {
-          const clusterId = i % clusterCount;
-          const center = centers[clusterId];
-          const angle = i * 2.3999632 + (Math.random() - 0.5) * 0.45;
-          const radiusNorm = (0.045 + Math.sqrt(((i % Math.ceil(count / clusterCount)) + 0.5) / Math.ceil(count / clusterCount)) * 0.115)
-            * (0.85 + Math.random() * 0.3);
-
-          const nx = Math.max(0.08, Math.min(0.92, center.x + Math.cos(angle) * radiusNorm));
-          const ny = Math.max(0.12, Math.min(0.88, center.y + Math.sin(angle) * radiusNorm * 0.92));
-
-          people.push({
-            id: i,
-            name: getPersonName(i),
-            clusterId,
-            nx,
-            ny,
-            x: 0,
-            y: 0,
-            influence: 0.25,
-            degree: 0,
-            localClustering: 0,
-            adopted: false,
-            adoptionStep: -1,
-            redWeight: 0,
-            blueWeight: 0,
-            rippleGlow: 0,
-            radius: 10,
-            targetRadius: 10
-          });
-        }
-
-        state.people = people;
-        updatePixelPositions();
-        resetRipple(false);
-      }
-
-      function updatePixelPositions() {
-        const padX = Math.max(28, state.canvasWidth * 0.04);
-        const padY = Math.max(28, state.canvasHeight * 0.06);
-        const usableW = Math.max(100, state.canvasWidth - padX * 2);
-        const usableH = Math.max(100, state.canvasHeight - padY * 2);
-
-        for (const p of state.people) {
-          p.x = padX + p.nx * usableW;
-          p.y = padY + p.ny * usableH;
-        }
-      }
-
-      // --- 4. Rewiring Engine (Keeps Same People, Rewires Edges) ---
-      function rebuildEdgesAndInfluence() {
+<body>
+<!-- Page introduction and creator attribution. -->
+<header><div class="wrap"><div class="eyebrow">Interactive collective intelligence sandbox</div><h1>How Crowds Get Smart</h1><p><strong>What if the same people could think and act differently simply by changing who connects with whom?</strong></p><p class="muted">Explore four collective intelligence challenges in this unofficial sandbox inspired by Damon Centola’s <a href="https://direct.mit.edu/books/book/6226/GoodthinkThe-New-Science-of-Collective" target="_blank" rel="noopener">Goodthink: The New Science of Collective Intelligence</a>.</p><p class="small">Built by <strong>Z (Zhijing Eu)</strong> · <a href="https://zhijingeu.github.io/">zhijingeu.github.io</a> · Core concepts drawn from Centola’s work.</p></div></header>
+<main class="wrap">
+<!-- Book spotlight: externally hosted cover with a text fallback if loading fails. -->
+<section class="panel book" aria-labelledby="book-spotlight-heading">
+  <a class="book-cover-link" href="https://mitpress.mit.edu/9780262054683/goodthink/" target="_blank" rel="noopener noreferrer" aria-label="View Goodthink on MIT Press">
+    <img src="https://images2.penguinrandomhouse.com/cover/9780262054683" alt="Goodthink: The New Science of Collective Intelligence, book cover by Damon Centola" width="112" height="168" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+    <span class="cover-fallback" hidden>Goodthink<br><small>Damon Centola</small><br><small>View book cover on MIT Press ↗</small></span>
+  </a>
+  <div class="book-copy">
+    <div class="book-meta"><span class="book-badge">Featured Book · MIT Press (2026)</span><span class="small">By Damon Centola</span></div>
+    <h2 id="book-spotlight-heading">Goodthink: The New Science of Collective Intelligence</h2>
+    <p class="muted">Challenging conventional assumptions about groupthink, Centola explores how the shape of our networks affects four everyday challenges—<strong>choosing</strong>, <strong>coordination</strong>, <strong>cooperation</strong> and <strong>creativity</strong>—and how changing connections can help teams, platforms and organizations think more effectively.</p>
+    <a class="book-cta" href="https://direct.mit.edu/books/book/6226/GoodthinkThe-New-Science-of-Collective" target="_blank" rel="noopener noreferrer">View Goodthink on MIT Press Direct ↗</a>
+  </div>
+</section>
+<!-- Beginner workflow: choose a challenge, rewire, observe. -->
+<section class="panel"><div class="row"><span><strong>1. Pick</strong> a challenge</span><span><strong>2. Rewire</strong> the crowd</span><span><strong>3. Observe</strong> how ideas spread</span></div><p class="small" style="margin-top:6px">There is no single best network: the useful shape depends on the problem.</p></section>
+<!-- Preset cards are populated by initPresets(); their diagrams are illustrative. -->
+<section><div class="section-title"><h2>The 4 Collective Intelligence Challenges</h2><span class="small">Choose a preset to rewire the exact same people.</span></div><div class="presets" id="presets"></div></section>
+<!-- Live classification banner: updated after every network rebuild. -->
+<section class="panel" id="pattern" aria-live="polite"><div class="badge" id="patternLabel"></div><p id="patternSummary" style="margin-top:6px;font-weight:600"></p><p class="small" id="patternWarning"></p><p class="small" style="margin-top:4px">Archetype labels are illustrative rules of thumb, not scientific tipping points.</p></section>
+<!-- Main workspace, left column: simulation controls and interactive canvas. -->
+<div class="workspace"><div class="stack"><section class="panel stack"><div class="row"><h2>Tap a Person to Start a Ripple</h2><div><button class="btn" id="shuffle">Shuffle People</button> <button class="btn" id="reset">Reset Ripple</button></div></div>
+<!-- Crowd size and adoption rule controls. -->
+<div class="two"><div class="subpanel"><div class="row"><label for="nodeCount">People (Nodes)</label><strong id="countVal">30</strong></div><input type="range" id="nodeCount" min="10" max="100" value="30"><div class="row small"><span>10 · Intimate</span><span>100 · Crowd</span></div></div><div class="subpanel"><div class="eyebrow">Spread Mode</div><div class="two" style="margin-top:6px"><button class="btn active" id="simple" aria-pressed="true">Simple Spread<br><small style="color:inherit">1 peer needed</small></button><button class="btn" id="complex" aria-pressed="false">Complex Spread<br><small style="color:inherit">2 peers needed</small></button></div><details class="small" style="margin-top:8px"><summary>What this means</summary><p>Simple spread models information that can pass from one contact. Complex spread models behaviours that need reinforcement from two distinct contacts. These are simplified, deterministic rules.</p></details></div></div>
+<!-- Guided experiments: shortcuts to controlled comparisons. -->
+<details class="subpanel experiment" open><summary>Try a quick experiment</summary><div style="margin-top:10px"><button id="experimentHub">1. Does a hub spread news faster?</button><p class="small">Compare a hub with a less-connected person in Coordination.</p><button id="experimentThreshold">2. Why isn't hearing something enough?</button><p class="small">Compare Simple and Complex on the same network with the same starting people.</p><button id="experimentBridge">3. Can a behaviour cross a narrow bridge?</button><p class="small">Compare low and high Cross-group Connectivity with identical seeds.</p><p id="experimentHint" class="hint" hidden></p></div></details>
+<!-- Seed selection, dual ideas, replay and temporary comparison controls. -->
+<div class="subpanel stack" style="gap:8px"><div class="row"><label><input type="checkbox" id="clusterSeed"> Start with three nearby people</label><button class="btn" id="dual"><span class="dot" style="background:#ef4444"></span>+ <span class="dot" style="background:#0ea5e9"></span> Explore Two Ideas</button></div><p class="small" id="seedHint">Tap a circle to start. A single initial adopter cannot trigger further complex adoption.</p><div class="row"><button class="btn" id="replay" disabled>Replay same starting people</button><button class="btn" id="save" disabled>Keep result for comparison</button><button class="btn" id="clearComparison" disabled>Clear comparison</button></div><p class="small">Once the spread stops, keep your result, change a network setting and run again to compare what happens. Results are temporary and disappear when you refresh the page.</p><p class="small" id="comparison">No previous result kept yet.</p></div>
+<div class="row"><div class="status" id="status" role="status">Ready — tap a circle to spark a ripple.</div><strong><span id="round">0</span> rounds · <span id="adoption">0%</span> adopted</strong></div>
+<!-- Canvas drawing surface and pointer tooltip. -->
+<div class="canvas-shell" id="canvasShell"><canvas id="networkCanvas" aria-label="Network of people. Tap a circle to start spreading; use the experiment buttons as a keyboard-accessible alternative."></canvas><div class="tip" id="tooltip"></div></div>
+<div class="legend"><span><i class="dot" style="background:#64748b"></i>Unreached</span><span><i class="dot" style="background:#f59e0b"></i>Adopted</span><span><i class="dot" style="background:#ef4444"></i>Red</span><span><i class="dot" style="background:#0ea5e9"></i>Blue</span><span><i class="dot" style="background:#7c3aed"></i>Both ideas</span><span>Size = relative number of connections · Numbers = adoption round</span></div><p class="small">This toy models information and behaviour diffusion, not decision accuracy, trust, coordination payoffs or creative breakthroughs. Purple means exposure to both ideas, not a new or better idea.</p>
+</section></div>
+<!-- Right column: wiring preferences and measured metrics, populated by initControls(). -->
+<div class="stack"><section class="panel stack"><div><h2>Shape How the Crowd Connects</h2><p class="small">Adjust wiring preferences, then inspect the measured network below. Changing one preference can affect the others.</p></div><div id="sliders" class="stack"></div></section><section class="panel"><h3 class="eyebrow">Live Group Readout</h3><p class="small">Measured properties of the generated graph</p><div class="two" id="metrics"></div></section></div></div>
+<!-- Dynamic field guide and static archetype cheat sheet. -->
+<section class="guide"><div class="panel"><div class="badge" id="storyLabel"></div><h2>Why This Wiring Matters</h2><div class="stack"><div><strong>What's the goal?</strong><p id="storyGoal"></p></div><div><strong>Why it can work</strong><p id="storyWorks"></p></div><div><strong>When it can backfire</strong><p id="storyBackfires"></p></div></div></div><div class="panel"><h2>Quick Field Guide</h2><table><thead><tr><th>Challenge</th><th>Often helpful shape</th><th>What to look for</th></tr></thead><tbody><tr><td>Choosing</td><td>Balanced connections</td><td>Distributed opportunities to be heard</td></tr><tr><td>Coordination</td><td>Central hub</td><td>Short paths from a shared source</td></tr><tr><td>Cooperation</td><td>Clusters + overlapping bridges</td><td>Multiple sources of reinforcement</td></tr><tr><td>Creativity</td><td>Semi-isolated pockets</td><td>Partial separation and later exchange</td></tr></tbody></table><p class="small" style="margin-top:8px">Illustrative structures, not proven optimal networks for every situation.</p></div></section>
+
+<!-- Annotated references and further reading. -->
+<section class="panel" aria-labelledby="refs-heading"><h2 id="refs-heading">References &amp; Inspiration</h2><p class="small">Explore the book, the underlying research and the inspiration behind this sandbox.</p><div class="reference-list">
+<div class="reference-item"><a href="https://direct.mit.edu/books/book/6226/GoodthinkThe-New-Science-of-Collective" target="_blank" rel="noopener noreferrer">↗ Goodthink: The New Science of Collective Intelligence (MIT Press, 2026)</a><p class="small">Damon Centola’s book on how network structure shapes choosing, coordination, cooperation, and creativity.</p></div>
+<div class="reference-item"><a href="https://doi.org/10.1086/521848" target="_blank" rel="noopener noreferrer">↗ Centola &amp; Macy (2007): Complex Contagions and the Weakness of Long Ties</a><p class="small">Foundational research explaining why reinforcement and wide bridges matter when a behaviour needs more than one source of social influence.</p></div>
+<div class="reference-item"><a href="https://doi.org/10.1126/science.1185231" target="_blank" rel="noopener noreferrer">↗ Centola (2010): The Spread of Behavior in an Online Social Network Experiment</a><p class="small">An experimental comparison showing how clustered networks can help behaviours spread when adoption depends on social reinforcement.</p></div>
+<div class="reference-item"><a href="https://www.asc.upenn.edu/people/faculty/damon-centola-phd" target="_blank" rel="noopener noreferrer">↗ Damon Centola, Ph.D. — Annenberg School Faculty Profile (UPenn)</a><p class="small">Overview of Centola’s research, Network Dynamics Group leadership, books, and publications.</p></div>
+<div class="reference-item"><a href="https://penntoday.upenn.edu/news/damon-centola-secret-smarter-teams-how-you-connect-them" target="_blank" rel="noopener noreferrer">↗ Penn Today: Damon Centola on Smarter Teams &amp; Network Connections</a><p class="small">University of Pennsylvania feature on how connection patterns shape team intelligence and problem-solving.</p></div>
+<div class="reference-item"><a href="https://youtu.be/u4Dl1raWCR8?si=dg7MgxpOiDfKxKpc" target="_blank" rel="noopener noreferrer">↗ Good Think: The Science of Smarter Teams: Damon Centola (Podcast Interview)</a><p class="small">Podcast conversation with Damon Centola discussing Goodthink, structural learning, and smarter teams.</p></div>
+<div class="reference-item"><a href="https://ncase.me/crowds/" target="_blank" rel="noopener noreferrer">↗ Nicky Case: The Wisdom and/or Madness of Crowds</a><p class="small">Interactive visual exploration of crowd dynamics that inspired this sandbox’s playful, hands-on approach.</p></div></div></section>
+<!-- Expandable three-column project credits and technical overview. -->
+<section class="panel" aria-label="How this site was made">
+<details class="made-details"><summary><span>Find out how this site was made...</span><span class="small made-tag">Behind-the-scenes tab</span></summary>
+<div class="made-grid">
+  <div class="subpanel"><h3 class="eyebrow">AI &amp; Model</h3><p class="small">Originally co-built interactively with <strong>Gemini (Gemini 3 Flash)</strong>, iterating on layouts, visual metaphors and network behaviour. Subsequent refinements to the learning experience and simulation were assisted by <strong>ChatGPT</strong>.</p></div>
+  <div class="subpanel"><h3 class="eyebrow">Technical Stack</h3><p class="small">A single standalone HTML file using <strong>HTML5 Canvas</strong>, CSS and <strong>vanilla JavaScript</strong>—no external graph, simulation or charting libraries. Google Fonts and the publisher’s cover image load externally.</p></div>
+  <div class="subpanel"><h3 class="eyebrow">How the Algorithm Works</h3><p class="small">People stay in fixed positions while a seeded heuristic rewires their ties. BFS measures shortest paths; triangle counts measure clustering. Synchronous rounds model simple (one peer) and complex (two peers) spread. Two ideas can overlap, but the model does not measure creativity itself.</p></div>
+</div></details>
+<p class="small made-footer">More about the code, algorithms and model limitations in the <a href="https://github.com/ZhijingEu/goodthink-network-visualizer" target="_blank" rel="noopener noreferrer">GitHub repo</a>.</p>
+<p class="small made-footer">Built by <a href="https://zhijingeu.github.io/" target="_blank" rel="noopener noreferrer">Z (Zhijing Eu)</a> · The core concepts come from Damon Centola’s <em>Goodthink</em>.</p></section>
+</main>
+<script>
+'use strict';
+/*
+ * REVIEWER GUIDE — single-file application, no graph library or build step.
+ * 1. ARCHETYPES / state: configuration, educational copy and shared state.
+ * 2. generatePeople / rebuildEdgesAndInfluence: persistent people, seeded wiring.
+ * 3. computeNetworkMetrics / detectArchetype: measured graph properties and labels.
+ * 4. initControls / initPresets: generated UI and throttled slider changes.
+ * 5. startRun / nextAdopters / stepRipple: synchronous contagion and comparisons.
+ * 6. requestDraw / resize / draw / hit: responsive canvas and pointer mapping.
+ * 7. bindEvents / init: interaction wiring and application startup.
+ * Data flow: input -> rewire -> metrics + classification -> scheduled drawing.
+ * Simulation rounds update adoption state, not the underlying graph.
+ */
+const $=id=>document.getElementById(id);
+// 1. ARCHETYPE METADATA — params order: hub dominance, local clustering, cross-group connectivity, target degree.
+const ARCHETYPES={
+ choosing:{name:'Choosing',shape:'Egalitarian Mesh',color:'#2563EB',params:[12,30,55,4.5],summary:'Balanced connections can support independent judgment without one dominant voice.',goal:'Pool independent judgments to improve a collective answer.',works:'Comparable opportunities to share information can limit dominance.',backfires:'Shared biases or premature conformity can still reduce accuracy. This toy does not model judgment accuracy.'},
+ coordination:{name:'Coordination',shape:'Centralized “Firehose” Hub',color:'#0D9488',params:[88,18,65,4.5],summary:'A well-connected source can broadcast a shared signal quickly.',goal:'Align people on a common standard, format or schedule.',works:'Hubs can shorten the routes a signal must travel.',backfires:'A dominant source can amplify errors or suppress independent exploration; signal spread is not the same as agreement.'},
+ cooperation:{name:'Cooperation',shape:'Tight Clusters + Wide Bridges',color:'#D9483B',params:[18,78,85,5.5],summary:'Local reinforcement and overlapping cross-group connections can help behaviours spread.',goal:'Support the spread of behaviours that require social reinforcement.',works:'Receiving people can be exposed to multiple adopting contacts; overlap matters more than a simple edge count.',backfires:'Narrow bridges can stall a complex contagion. Trust and strategic cooperation are not directly modeled.'},
+ creativity:{name:'Creativity',shape:'Semi-Isolated Pockets',color:'#7C3AED',params:[20,72,15,4],summary:'Partial separation may give diverse ideas room to develop before wider exchange.',goal:'Preserve independent exploration while allowing later exchange.',works:'Local pockets can reduce immediate exposure to the same signals.',backfires:'Too little connectivity can isolate discoveries; too much can speed conformity. Diffusion is not creativity.'}
+};
+// Shared application state. Edges store drawable undirected links; adjacency stores
+// a Set of distinct neighbours per person for graph traversal and adoption checks.
+// preset is null after manual wiring edits. seeds survive rewiring when requested;
+// run is the current simulation, saved is a temporary comparison string.
+const state={people:[],edges:[],adjacency:[],nodeCount:30,centralization:12,clustering:30,bridgeWidth:55,density:4.5,wiringSeed:12345,preset:'choosing',mode:'simple',seeds:null,run:null,timer:null,saved:null,metrics:{},drawPending:false,recovering:false};
+const names=['Maya','Leo','Priya','Samir','Chloe','Mateo','Nadia','Kenji','Tessa','Omar','Zoe','Tariq','Hannah','Jonah','Amina','Lucas','Sora','Elena','Caleb','Mei','Rohan','Iris','Diego','Freya','Kofi','Nina','Arjun','Clara','Dev','Vera'];
+// Seeded pseudorandom generator: reproducible positions for a given wiring seed.
+function rng(seed){let x=seed>>>0;return()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return x/4294967296}}
+function clamp(v,min,max){return Math.min(max,Math.max(min,v))}
+// 2. PEOPLE AND REWIRING — normalized positions are independent of canvas size.
+// Four fixed neighborhood anchors; IDs are array indices. Rewiring does not regenerate
+// people. Changing crowd size or shuffling invokes this generator again.
+function generatePeople(count,keep=false){const random=rng(state.wiringSeed);const centers=[[.26,.30],[.74,.30],[.28,.72],[.72,.72]];let people=[];for(let i=0;i<count;i++){const g=i%4,c=centers[g],angle=i*2.3999632+(random()-.5)*.45,r=.045+random()*.11;people.push({id:i,name:names[i%names.length]+' ('+(i+1)+')',clusterId:g,nx:clamp(c[0]+Math.cos(angle)*r,.06,.94),ny:clamp(c[1]+Math.sin(angle)*r*.92,.06,.94),degree:0,localClustering:0});}state.people=people;state.nodeCount=count;}
+// Build a fresh undirected graph from the four wiring preferences. These are
+// heuristic inputs, not exact measured network properties or scientific thresholds.
+function rebuildEdgesAndInfluence() {
         const n = state.people.length;
-        if (n < 2) {
-          state.edges = [];
-          state.adjacency = Array.from({ length: n }, () => new Set());
-          return;
+        const c = state.centralization / 100, cl = state.clustering / 100, b = state.bridgeWidth / 100;
+        const adj = Array.from({length:n}, () => new Set());
+        const edges = [], local = [], cross = [];
+        const groups = [...new Set(state.people.map(p=>p.clusterId))];
+        // Stable pair-specific pseudo-random scores; shuffling people changes the seed.
+        function noise(a,b) {
+          let x = Math.imul(a+1, 73856093) ^ Math.imul(b+1, 19349663) ^ (state.wiringSeed || 12345);
+          x = Math.imul(x ^ (x >>> 16), 0x45d9f3b); x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
+          return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
         }
-
-        const cFactor = state.centralization / 100;
-        const clFactor = state.clustering / 100;
-        const bFactor = state.bridgeWidth / 100;
-        const targetAvgDeg = state.density;
-
-        const desiredEdges = Math.max(1, Math.min((n * (n - 1)) / 2, Math.round((n * targetAvgDeg) / 2)));
-        const adj = Array.from({ length: n }, () => new Set());
-        const edgeMap = new Map();
-
-        function addEdge(u, v, isBridge = false) {
-          if (u === v || u < 0 || v < 0 || u >= n || v >= n) return false;
-          const a = Math.min(u, v);
-          const b = Math.max(u, v);
-          const key = `${a}-${b}`;
-          if (edgeMap.has(key)) return false;
-          edgeMap.set(key, { a, b, isBridge, spring: 0.25 });
-          adj[a].add(b);
-          adj[b].add(a);
-          return true;
+        // Candidate hub and all possible unordered pairs; classify each pair as local or cross-group.
+        const hub = state.people.map((p,i)=>({i,d:Math.hypot(p.nx-.5,p.ny-.5)})).sort((a,b)=>a.d-b.d)[0]?.i;
+        for(let a=0;a<n;a++) for(let b2=a+1;b2<n;b2++) {
+          const p=state.people[a], q=state.people[b2];
+          const isBridge=p.clusterId!==q.clusterId;
+          const distance=Math.hypot(p.nx-q.nx,p.ny-q.ny);
+          const e={a,b:b2,isBridge,spring:.25,distance,random:noise(a,b2)};
+          (isBridge?cross:local).push(e);
         }
-
-        // Select 1–2 central hubs when Centralization is elevated
-        const hubCount = cFactor > 0.65 && n >= 16 ? 2 : (cFactor > 0.22 ? 1 : 0);
-        const hubs = [];
-        if (hubCount > 0) {
-          const rankedByCenter = state.people
-            .map((p, idx) => ({ idx, dist: Math.hypot(p.nx - 0.5, p.ny - 0.5) }))
-            .sort((a, b) => a.dist - b.dist);
-          for (let h = 0; h < hubCount; h++) {
-            hubs.push(rankedByCenter[h].idx);
-          }
-        }
-
-        if (hubs.length > 0 && edgeMap.size < desiredEdges) {
-          const hubReach = Math.min(n - 1, Math.max(2, Math.round((n - 1) * (0.25 + 0.72 * cFactor))));
-          for (const h of hubs) {
-            const candidates = [];
-            for (let j = 0; j < n; j++) {
-              if (j === h) continue;
-              const d = Math.hypot(state.people[h].nx - state.people[j].nx, state.people[h].ny - state.people[j].ny);
-              candidates.push({ j, d });
-            }
-            candidates.sort((x, y) => x.d - y.d);
-            const limit = Math.min(candidates.length, Math.ceil(hubReach / hubs.length));
-            for (let k = 0; k < limit && edgeMap.size < desiredEdges; k++) {
-              const target = candidates[k].j;
-              addEdge(h, target, state.people[h].clusterId !== state.people[target].clusterId);
-            }
-          }
-        }
-
-        const isCooperationMode = (!state.isCustomMix && state.activePreset === 'cooperation') ||
-          (clFactor >= 0.55 && bFactor >= 0.55 && cFactor < 0.45);
-
-        const maxCrossShare = isCooperationMode
-          ? Math.min(0.42, 0.18 + bFactor * 0.22)
-          : Math.min(0.65, 0.04 + bFactor * 0.52);
-        const targetCrossEdges = Math.min(
-          Math.floor(desiredEdges * maxCrossShare),
-          Math.floor(n * (0.15 + bFactor * 1.4))
-        );
-
-        const maxBoundedDegree = isCooperationMode
-          ? Math.max(4, Math.min(9, Math.ceil(targetAvgDeg * 1.45)))
-          : Infinity;
-
-        function canAddBounded(u, v, isBridge = false) {
-          if (isCooperationMode && (adj[u].size >= maxBoundedDegree || adj[v].size >= maxBoundedDegree)) {
-            return false;
-          }
-          return addEdge(u, v, isBridge);
-        }
-
-        // Build local intra-cluster links first
-        const byCluster = new Map();
-        state.people.forEach((p, idx) => {
-          if (!byCluster.has(p.clusterId)) byCluster.set(p.clusterId, []);
-          byCluster.get(p.clusterId).push(idx);
-        });
-
-        for (const [, members] of byCluster.entries()) {
-          if (members.length < 2) continue;
-          for (let i = 0; i < members.length && edgeMap.size < desiredEdges; i++) {
-            const u = members[i];
-            const others = members
-              .filter(v => v !== u)
-              .map(v => ({
-                v,
-                dist: Math.hypot(state.people[u].nx - state.people[v].nx, state.people[u].ny - state.people[v].ny)
-              }))
-              .sort((a, b) => a.dist - b.dist);
-
-            const localTies = clFactor > 0.55 ? 3 : 2;
-            for (let k = 0; k < Math.min(localTies, others.length) && edgeMap.size < desiredEdges; k++) {
-              canAddBounded(u, others[k].v, false);
-            }
-          }
-        }
-
-        // Keep semi-isolated pockets connected when bridgeWidth > 0.05
-        const clusterKeys = Array.from(byCluster.keys());
-        if (clusterKeys.length > 1 && bFactor > 0.05) {
-          for (let cIdx = 0; cIdx < clusterKeys.length && edgeMap.size < desiredEdges; cIdx++) {
-            const groupA = byCluster.get(clusterKeys[cIdx]);
-            const groupB = byCluster.get(clusterKeys[(cIdx + 1) % clusterKeys.length]);
-            if (groupA && groupB && groupA.length > 0 && groupB.length > 0) {
-              canAddBounded(groupA[0], groupB[0], true);
-            }
-          }
-        }
-
-        // Add multi-strand wide bridges in Cooperation mode
-        let crossCount = 0;
-        let bridgeAttempts = 0;
-        if (isCooperationMode && clusterKeys.length > 1) {
-          const pairsPerAdjacentLink = Math.max(2, Math.min(5, Math.round(2 + bFactor * 3)));
-          for (let cIdx = 0; cIdx < clusterKeys.length && crossCount < targetCrossEdges && edgeMap.size < desiredEdges; cIdx++) {
-            const groupA = byCluster.get(clusterKeys[cIdx]);
-            const groupB = byCluster.get(clusterKeys[(cIdx + 1) % clusterKeys.length]);
-            if (!groupA || !groupB || groupA.length === 0 || groupB.length === 0) continue;
-
-            const candidatePairs = [];
-            for (const aNode of groupA) {
-              for (const bNode of groupB) {
-                const d = Math.hypot(
-                  state.people[aNode].nx - state.people[bNode].nx,
-                  state.people[aNode].ny - state.people[bNode].ny
-                );
-                candidatePairs.push({ aNode, bNode, d });
+        const desired=Math.min(local.length+cross.length,Math.round(n*state.density/2));
+        // At zero, never add cross-group ties, even if target degree is infeasible.
+        // An undirected edge contributes two degrees, hence target edges = n * target degree / 2.
+        const crossBudget=b===0?0:Math.min(cross.length,Math.max(desired-local.length,Math.round(desired*.65*b)));
+        const localBudget=Math.min(local.length,desired-crossBudget);
+        function add(e){adj[e.a].add(e.b);adj[e.b].add(e.a);edges.push(e);}
+        function pick(pool,budget,isCross){
+          // Score candidates incrementally to balance degrees, favour closure, and reinforce bridge endpoints.
+          const crossNeighbors=Array.from({length:n},()=>new Map());
+          for(let k=0;k<budget && pool.length;k++){
+            let best=-1,bestScore=-Infinity;
+            for(let j=0;j<pool.length;j++){
+              const e=pool[j], a=e.a, z=e.b;
+              const da=adj[a].size,dz=adj[z].size;
+              const hubBonus=(a===hub||z===hub)?5*c:0;
+              let score=e.random - (1-c)*.23*(da+dz)+hubBonus;
+              if(!isCross){
+                let common=0;for(const v of adj[a])if(adj[z].has(v))common++;
+                score+=cl*(2*common/(1+Math.min(da,dz)) - 3*e.distance);
+              }else{
+                const ga=state.people[a].clusterId,gz=state.people[z].clusterId;
+                const ca=crossNeighbors[a].get(gz)||0,cz=crossNeighbors[z].get(ga)||0;
+                // Complete two-source exposures before adding additional unrelated bridge endpoints.
+                score+=b*(1.9*((ca===1?1:0)+(cz===1?1:0))-.15*(ca+cz)-e.distance);
               }
+              if(score>bestScore){bestScore=score;best=j;}
             }
-            candidatePairs.sort((x, y) => x.d - y.d);
-
-            let addedForPair = 0;
-            for (const pair of candidatePairs) {
-              if (addedForPair >= pairsPerAdjacentLink || crossCount >= targetCrossEdges || edgeMap.size >= desiredEdges) {
-                break;
-              }
-              if (canAddBounded(pair.aNode, pair.bNode, true)) {
-                crossCount++;
-                addedForPair++;
-              }
+            const e=pool[best];pool[best]=pool[pool.length-1];pool.pop();add(e);
+            if(isCross){const ga=state.people[e.a].clusterId,gz=state.people[e.b].clusterId;crossNeighbors[e.a].set(gz,(crossNeighbors[e.a].get(gz)||0)+1);crossNeighbors[e.b].set(ga,(crossNeighbors[e.b].get(ga)||0)+1);}
+          }
+        }
+        // Creativity: reserve a local spanning tree in each pocket and three
+        // cross-pocket links. Custom settings remain free to fragment.
+        let reservedLocal=0,reservedCross=0;
+        // Union-find reserves links that join previously separate components before filling the budget.
+        if(state.preset==='creativity') {
+          const parent=Array.from({length:n},(_,i)=>i);
+          const root=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
+          function reserve(pool,budget){
+            pool.sort((a,b)=>a.distance-b.distance||a.random-b.random);
+            let count=0;
+            for(let i=0;i<pool.length && count<budget;){
+              const e=pool[i],a=root(e.a),z=root(e.b);
+              if(a===z){i++;continue;}
+              parent[a]=z;add(e);pool.splice(i,1);count++;
             }
+            return count;
           }
+          reservedLocal=reserve(local,localBudget);
+          reservedCross=reserve(cross,crossBudget);
         }
-
-        while (crossCount < targetCrossEdges && edgeMap.size < desiredEdges && bridgeAttempts < n * 12) {
-          bridgeAttempts++;
-          const u = Math.floor(Math.random() * n);
-          const v = Math.floor(Math.random() * n);
-          if (state.people[u].clusterId !== state.people[v].clusterId && canAddBounded(u, v, true)) {
-            crossCount++;
-          }
-        }
-
-        // Triadic closure & broad egalitarian mixing
-        let triAttempts = 0;
-        while (edgeMap.size < desiredEdges && triAttempts < n * 15) {
-          triAttempts++;
-          if (Math.random() < clFactor) {
-            const u = Math.floor(Math.random() * n);
-            const neighbors = Array.from(adj[u]);
-            if (neighbors.length >= 2) {
-              const n1 = neighbors[Math.floor(Math.random() * neighbors.length)];
-              const n2 = neighbors[Math.floor(Math.random() * neighbors.length)];
-              if (n1 !== n2 && state.people[n1].clusterId === state.people[n2].clusterId) {
-                canAddBounded(n1, n2, false);
-              }
-            }
-          } else {
-            const u = Math.floor(Math.random() * n);
-            const v = Math.floor(Math.random() * n);
-            canAddBounded(u, v, state.people[u].clusterId !== state.people[v].clusterId);
-          }
-        }
-
-        let fillAttempts = 0;
-        while (edgeMap.size < desiredEdges && fillAttempts < n * 25) {
-          fillAttempts++;
-          const u = Math.floor(Math.random() * n);
-          const v = Math.floor(Math.random() * n);
-          addEdge(u, v, state.people[u].clusterId !== state.people[v].clusterId);
-        }
-
-        state.edges = Array.from(edgeMap.values());
-        state.adjacency = adj;
-
-        computeNetworkMetrics();
-        updateNodeVisualInfluence();
-        updateTippingBannerAndStory();
+        // Fill remaining budgets, then publish graph and recompute all dependent readouts.
+        pick(local,localBudget-reservedLocal,false);pick(cross,crossBudget-reservedCross,true);
+        state.edges=edges;state.adjacency=adj;
+        computeNetworkMetrics();updateNodeVisualInfluence();updateTippingBannerAndStory();
       }
-
-      // --- 5. BFS Shortest Paths & Network Metrics ---
-      function computeNetworkMetrics() {
-        const n = state.people.length;
-        if (n === 0) return;
-
-        const adj = state.adjacency;
-        let totalDegree = 0;
-        let maxDegree = 0;
-        const degrees = new Array(n).fill(0);
-
-        for (let i = 0; i < n; i++) {
-          const deg = adj[i].size;
-          degrees[i] = deg;
-          totalDegree += deg;
-          if (deg > maxDegree) maxDegree = deg;
-        }
-
-        const avgDegree = totalDegree / n;
-        let diffSum = 0;
-        for (let i = 0; i < n; i++) {
-          diffSum += Math.max(0, maxDegree - degrees[i]);
-        }
-        const denom = Math.max(1, (n - 1) * (n - 2));
-        const centralizationPct = n > 2 ? Math.min(100, Math.round((diffSum / denom) * 100)) : 0;
-
-        let clusterSum = 0;
-        let evaluatedNodes = 0;
-        for (let i = 0; i < n; i++) {
-          const nbrs = Array.from(adj[i]);
-          const k = nbrs.length;
-          state.people[i].degree = k;
-          if (k < 2) {
-            state.people[i].localClustering = 0;
-            continue;
-          }
-          evaluatedNodes++;
-          let triangles = 0;
-          for (let a = 0; a < k; a++) {
-            for (let b = a + 1; b < k; b++) {
-              if (adj[nbrs[a]].has(nbrs[b])) {
-                triangles++;
-              }
-            }
-          }
-          const possible = (k * (k - 1)) / 2;
-          const localC = possible > 0 ? triangles / possible : 0;
-          state.people[i].localClustering = localC;
-          clusterSum += localC;
-        }
-
-        const clusteringCoeff = evaluatedNodes > 0 ? clusterSum / evaluatedNodes : 0;
-
-        // Breadth-First Search (BFS) from each node to measure hop distances outward
-        let pathSum = 0;
-        let reachablePairs = 0;
-        const totalPairs = (n * (n - 1)) / 2;
-
-        for (let start = 0; start < n; start++) {
-          const dist = new Int16Array(n).fill(-1);
-          dist[start] = 0;
-          const queue = [start];
-          let head = 0;
-
-          while (head < queue.length) {
-            const curr = queue[head++];
-            const nextDist = dist[curr] + 1;
-            for (const nxt of adj[curr]) {
-              if (dist[nxt] === -1) {
-                dist[nxt] = nextDist;
-                queue.push(nxt);
-              }
-            }
-          }
-
-          for (let end = start + 1; end < n; end++) {
-            if (dist[end] > 0) {
-              pathSum += dist[end];
-              reachablePairs++;
-            }
-          }
-        }
-
-        const connectedRatio = totalPairs > 0 ? reachablePairs / totalPairs : 1;
-        const avgPathLength = reachablePairs > 0 ? pathSum / reachablePairs : 0;
-
-        state.metrics = {
-          centralizationPct,
-          clusteringCoeff,
-          avgPathLength,
-          avgDegree,
-          connectedRatio
-        };
-
-        dom.metricCentralization.textContent = `${centralizationPct}%`;
-        dom.metricClustering.textContent = clusteringCoeff.toFixed(2);
-        dom.metricPathLength.textContent = reachablePairs > 0 ? avgPathLength.toFixed(1) : '∞';
-        dom.metricAvgDegree.textContent = avgDegree.toFixed(1);
-      }
-
-      function updateNodeVisualInfluence() {
-        const maxDeg = Math.max(1, ...state.people.map(p => p.degree));
-        for (const p of state.people) {
-          const normDeg = p.degree / maxDeg;
-          const influence = Math.min(1, normDeg * (0.45 + 0.55 * (state.centralization / 100)));
-          p.influence = influence;
-          p.targetRadius = 7.5 + influence * 10.5;
-        }
-      }
-
-      function detectArchetype() {
-        if (state.metrics.connectedRatio < 0.45 || state.density < 1.6) {
-          return 'fragmented';
-        }
-        if (!state.isCustomMix && state.activePreset && ARCHETYPES[state.activePreset]) {
-          return state.activePreset;
-        }
-        if (state.centralization >= 55 || state.metrics.centralizationPct >= 38) {
-          return 'coordination';
-        }
-        if (state.clustering >= 52 || state.metrics.clusteringCoeff >= 0.42) {
-          return state.bridgeWidth >= 50 ? 'cooperation' : 'creativity';
-        }
-        return 'choosing';
-      }
-
-      function updateTippingBannerAndStory() {
-        const key = detectArchetype();
-        const info = ARCHETYPES[key];
-
-        dom.tippingBanner.className = `bg-paper border-2 ${info.borderClass} rounded-2xl p-4 sm:p-5 shadow-sm transition-colors duration-300`;
-        dom.detectedBadge.className = `inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${info.badgeBg} ${info.badgeText}`;
-        dom.detectedBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span><span>Detected Pattern: ${info.label}</span>`;
-        dom.tippingSummary.textContent = info.summary;
-
-        dom.customTag.classList.toggle('hidden', !state.isCustomMix);
-        dom.warningCallout.classList.toggle('hidden', !info.warning);
-        dom.warningCalloutMobile.classList.toggle('hidden', !info.warning);
-
-        dom.storyArchetypePill.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${info.badgeBg} ${info.badgeText}`;
-        dom.storyArchetypePill.textContent = info.shortLabel;
-        dom.storyGoal.textContent = info.goal;
-        dom.storyWorks.textContent = info.works;
-        dom.storyBackfires.textContent = info.backfires;
-
-        dom.presetButtons.forEach(btn => {
-          const presetKey = btn.dataset.preset;
-          const isSelected = !state.isCustomMix && state.activePreset === presetKey;
-          btn.classList.toggle('active-preset', isSelected);
-          btn.style.borderColor = isSelected ? ARCHETYPES[presetKey].color : '';
-        });
-      }
-
-      // --- 6. Contagion & Dual-Idea Spread Simulation ---
-      function stopRippleTimer() {
-        if (state.rippleTimer) {
-          clearInterval(state.rippleTimer);
-          state.rippleTimer = null;
-        }
-      }
-
-      function resetRipple(updateText = true) {
-        stopRippleTimer();
-        state.rippleActive = false;
-        state.rippleStep = 0;
-        state.lastSeedIndex = null;
-
-        for (const p of state.people) {
-          p.adopted = false;
-          p.adoptionStep = -1;
-          p.redWeight = 0;
-          p.blueWeight = 0;
-          p.rippleGlow = 0;
-        }
-
-        updateRippleReadout(updateText ? 'Ready — click any circle to spark a ripple.' : null);
-      }
-
-      function updateRippleReadout(customMsg = null) {
-        const adoptedCount = state.people.filter(p => p.adopted || p.redWeight > 0.15 || p.blueWeight > 0.15).length;
-        const pct = state.people.length > 0 ? Math.round((adoptedCount / state.people.length) * 100) : 0;
-
-        dom.stepCountVal.textContent = String(state.rippleStep);
-        dom.adoptionPctVal.textContent = `${pct}%`;
-
-        if (customMsg) {
-          dom.spreadStatusText.textContent = customMsg;
-        }
-      }
-
-      function getBlendedIdeaColor(p) {
-        const r = Math.min(1, p.redWeight || 0);
-        const b = Math.min(1, p.blueWeight || 0);
-        if (r <= 0.05 && b <= 0.05) return null;
-        const redChannel = Math.round(239 * r * (1 - 0.35 * b) + 147 * Math.min(r, b));
-        const greenChannel = Math.round(68 * r * (1 - b) + 165 * b * (1 - r) + 51 * Math.min(r, b));
-        const blueChannel = Math.round(68 * r * (1 - b) + 233 * b + 234 * Math.min(r, b));
-        return `rgb(${Math.min(255, redChannel)}, ${Math.min(255, greenChannel)}, ${Math.min(255, blueChannel)})`;
-      }
-
-      function seedRippleAt(nodeIndex) {
-        if (nodeIndex < 0 || nodeIndex >= state.people.length) return;
-
-        resetRipple(false);
-        state.rippleActive = true;
-        state.rippleStep = 0;
-        state.lastSeedIndex = nodeIndex;
-
-        const seed = state.people[nodeIndex];
-        seed.adopted = true;
-        seed.adoptionStep = 0;
-        seed.rippleGlow = 1.0;
-
-        const modeLabel = state.spreadMode === 'simple' ? 'Simple Spread (1 peer)' : 'Complex Spread (2+ or 30%+ peers)';
-        updateRippleReadout(`Seeded with ${seed.name} using ${modeLabel}…`);
-
-        stopRippleTimer();
-        state.rippleTimer = setInterval(stepRipple, 420);
-      }
-
-      function seedDualIdeas() {
-        const n = state.people.length;
-        if (n < 2) return;
-
-        resetRipple(false);
-        state.rippleActive = true;
-        state.rippleStep = 0;
-        state.lastSeedIndex = null;
-
-        const redIdx = 0;
-        let blueIdx = n - 1;
-        let bestDist = -1;
-        for (let i = 1; i < n; i++) {
-          const sameClusterPenalty = state.people[i].clusterId === state.people[redIdx].clusterId ? 0.4 : 1.0;
-          const d = Math.hypot(state.people[i].nx - state.people[redIdx].nx, state.people[i].ny - state.people[redIdx].ny) * sameClusterPenalty;
-          if (d > bestDist) {
-            bestDist = d;
-            blueIdx = i;
-          }
-        }
-
-        const redSeed = state.people[redIdx];
-        const blueSeed = state.people[blueIdx];
-
-        redSeed.redWeight = 1.0;
-        redSeed.adopted = true;
-        redSeed.adoptionStep = 0;
-        redSeed.rippleGlow = 1.0;
-
-        blueSeed.blueWeight = 1.0;
-        blueSeed.adopted = true;
-        blueSeed.adoptionStep = 0;
-        blueSeed.rippleGlow = 1.0;
-
-        updateRippleReadout(`Sparked Red (${redSeed.name}) + Blue (${blueSeed.name}) ideas—watch where they stay apart or blend into purple!`);
-
-        stopRippleTimer();
-        state.rippleTimer = setInterval(stepDualRipple, 450);
-      }
-
-      function stepDualRipple() {
-        const n = state.people.length;
-        if (n === 0) return;
-
-        const updates = [];
-        for (let i = 0; i < n; i++) {
-          const person = state.people[i];
-          const nbrs = Array.from(state.adjacency[i]);
-          if (nbrs.length === 0) continue;
-
-          let redNeighbors = 0;
-          let blueNeighbors = 0;
-          for (const nbIdx of nbrs) {
-            if (state.people[nbIdx].redWeight >= 0.45) redNeighbors++;
-            if (state.people[nbIdx].blueWeight >= 0.45) blueNeighbors++;
-          }
-
-          let nextRed = person.redWeight;
-          let nextBlue = person.blueWeight;
-          let changed = false;
-
-          if (state.spreadMode === 'simple') {
-            if (redNeighbors >= 1 && person.redWeight < 0.85) {
-              nextRed = Math.min(1, Math.max(person.redWeight, 0.85));
-              changed = true;
-            }
-            if (blueNeighbors >= 1 && person.blueWeight < 0.85) {
-              nextBlue = Math.min(1, Math.max(person.blueWeight, 0.85));
-              changed = true;
-            }
-          } else {
-            const redRatio = redNeighbors / nbrs.length;
-            const blueRatio = blueNeighbors / nbrs.length;
-            if ((redNeighbors >= 2 || redRatio >= 0.30) && person.redWeight < 0.85) {
-              nextRed = Math.min(1, Math.max(person.redWeight, 0.85));
-              changed = true;
-            }
-            if ((blueNeighbors >= 2 || blueRatio >= 0.30) && person.blueWeight < 0.85) {
-              nextBlue = Math.min(1, Math.max(person.blueWeight, 0.85));
-              changed = true;
-            }
-          }
-
-          if (changed) {
-            updates.push({ idx: i, nextRed, nextBlue });
-          }
-        }
-
-        if (updates.length === 0) {
-          stopRippleTimer();
-          const purpleCount = state.people.filter(p => p.redWeight >= 0.4 && p.blueWeight >= 0.4).length;
-          const redOnly = state.people.filter(p => p.redWeight >= 0.4 && p.blueWeight < 0.4).length;
-          const blueOnly = state.people.filter(p => p.blueWeight >= 0.4 && p.redWeight < 0.4).length;
-          updateRippleReadout(
-            `Dual spread settled at Step ${state.rippleStep}: ${redOnly} Red, ${blueOnly} Blue, ${purpleCount} Purple blend.`
-          );
-          return;
-        }
-
-        state.rippleStep += 1;
-        for (const u of updates) {
-          const p = state.people[u.idx];
-          p.redWeight = u.nextRed;
-          p.blueWeight = u.nextBlue;
-          p.adopted = true;
-          if (p.adoptionStep < 0) p.adoptionStep = state.rippleStep;
-          p.rippleGlow = 1.0;
-        }
-
-        updateRippleReadout(`Step ${state.rippleStep}: Red & Blue ideas moving through the network…`);
-      }
-
-      function stepRipple() {
-        const n = state.people.length;
-        if (n === 0) return;
-
-        const toAdopt = [];
-        for (let i = 0; i < n; i++) {
-          const person = state.people[i];
-          if (person.adopted) continue;
-
-          const nbrs = Array.from(state.adjacency[i]);
-          if (nbrs.length === 0) continue;
-
-          let adoptedNeighbors = 0;
-          for (const nbIdx of nbrs) {
-            if (state.people[nbIdx].adopted) adoptedNeighbors++;
-          }
-
-          if (state.spreadMode === 'simple') {
-            if (adoptedNeighbors >= 1) toAdopt.push(i);
-          } else {
-            const ratio = adoptedNeighbors / nbrs.length;
-            const thresholdCount = nbrs.length >= 8 ? 3 : 2;
-            if (adoptedNeighbors >= thresholdCount && ratio >= 0.25) {
-              toAdopt.push(i);
-            }
-          }
-        }
-
-        if (toAdopt.length === 0) {
-          stopRippleTimer();
-          const adoptedCount = state.people.filter(p => p.adopted).length;
-          const pct = Math.round((adoptedCount / n) * 100);
-          updateRippleReadout(
-            `Ripple settled at Step ${state.rippleStep}: ${adoptedCount}/${n} (${pct}%) adopted via ${state.spreadMode} spread.`
-          );
-          return;
-        }
-
-        state.rippleStep += 1;
-        for (const idx of toAdopt) {
-          state.people[idx].adopted = true;
-          state.people[idx].adoptionStep = state.rippleStep;
-          state.people[idx].rippleGlow = 1.0;
-        }
-
-        const adoptedCount = state.people.filter(p => p.adopted).length;
-        const pct = Math.round((adoptedCount / n) * 100);
-        updateRippleReadout(`Step ${state.rippleStep}: ${pct}% of the group has adopted…`);
-      }
-
-      // --- 7. Canvas Rendering & Pointer Interactions ---
-      function resizeCanvas() {
-        const rect = dom.canvasContainer.getBoundingClientRect();
-        state.canvasWidth = Math.max(260, rect.width);
-        state.canvasHeight = Math.max(240, rect.height);
-        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        dom.canvas.width = Math.round(state.canvasWidth * state.dpr);
-        dom.canvas.height = Math.round(state.canvasHeight * state.dpr);
-
-        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
-        updatePixelPositions();
-      }
-
-      function drawFrame() {
-        ctx.clearRect(0, 0, state.canvasWidth, state.canvasHeight);
-
-        const activeArchKey = detectArchetype();
-        const accentHex = ARCHETYPES[activeArchKey]?.color || '#2563EB';
-
-        const clusterCenters = new Map();
-        for (const p of state.people) {
-          if (!clusterCenters.has(p.clusterId)) {
-            clusterCenters.set(p.clusterId, { sumX: 0, sumY: 0, count: 0 });
-          }
-          const c = clusterCenters.get(p.clusterId);
-          c.sumX += p.x;
-          c.sumY += p.y;
-          c.count += 1;
-        }
-
-        for (const [, c] of clusterCenters.entries()) {
-          const cx = c.sumX / c.count;
-          const cy = c.sumY / c.count;
-          const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.min(state.canvasWidth, state.canvasHeight) * 0.24);
-          grad.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
-          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(cx, cy, Math.min(state.canvasWidth, state.canvasHeight) * 0.24, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        for (const edge of state.edges) {
-          const pA = state.people[edge.a];
-          const pB = state.people[edge.b];
-          if (!pA || !pB) continue;
-
-          const bothAdopted = pA.adopted && pB.adopted;
-          const involvesHovered = state.hoveredNode === edge.a || state.hoveredNode === edge.b;
-
-          ctx.beginPath();
-          ctx.moveTo(pA.x, pA.y);
-
-          if (edge.isBridge) {
-            const midX = (pA.x + pB.x) / 2;
-            const midY = (pA.y + pB.y) / 2 - 10;
-            ctx.quadraticCurveTo(midX, midY, pB.x, pB.y);
-          } else {
-            ctx.lineTo(pB.x, pB.y);
-          }
-
-          if (involvesHovered) {
-            ctx.strokeStyle = accentHex;
-            ctx.lineWidth = 2.6;
-            ctx.globalAlpha = 0.9;
-          } else if (bothAdopted) {
-            ctx.strokeStyle = '#D97706';
-            ctx.lineWidth = edge.isBridge ? 2.2 : 1.7;
-            ctx.globalAlpha = 0.78;
-          } else if (edge.isBridge) {
-            ctx.strokeStyle = '#94A3B8';
-            ctx.lineWidth = 1.5;
-            ctx.globalAlpha = 0.52;
-          } else {
-            ctx.strokeStyle = '#CBD5E1';
-            ctx.lineWidth = 1.25;
-            ctx.globalAlpha = 0.58;
-          }
-
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-        }
-
-        for (let i = 0; i < state.people.length; i++) {
-          const p = state.people[i];
-          p.radius += (p.targetRadius - p.radius) * 0.16;
-          if (p.rippleGlow > 0.01) {
-            p.rippleGlow *= 0.94;
-          } else {
-            p.rippleGlow = 0;
-          }
-
-          const isHovered = state.hoveredNode === i;
-          const r = isHovered ? p.radius * 1.22 : p.radius;
-
-          if (p.influence > 0.45) {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, r + 5 + p.influence * 5, 0, Math.PI * 2);
-            ctx.fillStyle = `${accentHex}22`;
-            ctx.fill();
-          }
-
-          if (p.rippleGlow > 0.04) {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, r + (1 - p.rippleGlow) * 18, 0, Math.PI * 2);
-            ctx.strokeStyle = `rgba(245, 158, 11, ${p.rippleGlow * 0.85})`;
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
-          }
-
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-          const blendedIdeaColor = getBlendedIdeaColor(p);
-          if (blendedIdeaColor) {
-            ctx.fillStyle = blendedIdeaColor;
-          } else if (p.adopted) {
-            ctx.fillStyle = '#F59E0B';
-          } else if (isHovered) {
-            ctx.fillStyle = accentHex;
-          } else {
-            ctx.fillStyle = p.influence > 0.65 ? accentHex : '#64748B';
-          }
-          ctx.fill();
-
-          ctx.lineWidth = isHovered || p.adopted ? 2.6 : 1.8;
-          ctx.strokeStyle = p.adopted ? '#FFFBEB' : '#FFFDF9';
-          ctx.stroke();
-
-          if (p.adopted && p.adoptionStep >= 0 && r >= 9) {
-            ctx.fillStyle = '#1E242B';
-            ctx.font = '700 9px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(String(p.adoptionStep), p.x, p.y + 0.5);
-          }
-        }
-
-        requestAnimationFrame(drawFrame);
-      }
-
-      function findNodeAt(x, y) {
-        for (let i = state.people.length - 1; i >= 0; i--) {
-          const p = state.people[i];
-          const hitRadius = Math.max(14, p.radius + 5);
-          if (Math.hypot(x - p.x, y - p.y) <= hitRadius) {
-            return i;
-          }
-        }
-        return -1;
-      }
-
-      function updateTooltipPosition(clientX, clientY) {
-        const offset = 14;
-        const tipW = 230;
-        const tipH = 84;
-        let left = clientX + offset;
-        let top = clientY + offset;
-
-        if (left + tipW > window.innerWidth - 12) left = clientX - tipW - offset;
-        if (top + tipH > window.innerHeight - 12) top = clientY - tipH - offset;
-
-        dom.tooltip.style.left = `${Math.max(8, left)}px`;
-        dom.tooltip.style.top = `${Math.max(8, top)}px`;
-      }
-
-      function handlePointerMove(e) {
-        const rect = dom.canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const hitIdx = findNodeAt(x, y);
-
-        state.hoveredNode = hitIdx;
-        if (hitIdx !== -1) {
-          const p = state.people[hitIdx];
-          const tightness = p.localClustering >= 0.55 ? 'High' : (p.localClustering >= 0.22 ? 'Medium' : 'Low');
-          const statusLabel = p.adopted ? ` • Adopted (Step ${p.adoptionStep})` : '';
-          dom.tooltipName.textContent = `${p.name}${statusLabel}`;
-          dom.tooltipStats.textContent = `Connected to ${p.degree} peers • Local neighborhood tightness: ${tightness}`;
-          dom.tooltipAction.textContent = p.adopted ? 'Click to re-seed ripple from here' : 'Click to start ripple here';
-          dom.tooltip.style.opacity = '1';
-          updateTooltipPosition(e.clientX, e.clientY);
-          dom.canvas.style.cursor = 'pointer';
-        } else {
-          dom.tooltip.style.opacity = '0';
-          dom.canvas.style.cursor = 'grab';
-        }
-      }
-
-      function handleCanvasClick(e) {
-        const rect = dom.canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const hitIdx = findNodeAt(x, y);
-        if (hitIdx !== -1) {
-          seedRippleAt(hitIdx);
-        }
-      }
-
-      // --- 8. Presets, Sliders & UI Bindings ---
-      function applyPreset(presetKey) {
-        const preset = ARCHETYPES[presetKey];
-        if (!preset || !preset.params) return;
-
-        state.activePreset = presetKey;
-        state.isCustomMix = false;
-
-        state.centralization = preset.params.centralization;
-        state.clustering = preset.params.clustering;
-        state.bridgeWidth = preset.params.bridgeWidth;
-        state.density = preset.params.density;
-
-        syncSlidersToState();
-        rebuildEdgesAndInfluence();
-        resetRipple(true);
-      }
-
-      function syncSlidersToState() {
-        dom.sliderCentralization.value = String(state.centralization);
-        dom.sliderClustering.value = String(state.clustering);
-        dom.sliderBridgeWidth.value = String(state.bridgeWidth);
-        dom.sliderDensity.value = String(state.density);
-        dom.nodeCountSlider.value = String(state.nodeCount);
-
-        dom.valCentralization.textContent = `${state.centralization}%`;
-        dom.valClustering.textContent = `${state.clustering}%`;
-        dom.valBridgeWidth.textContent = `${state.bridgeWidth}%`;
-        dom.valDensity.textContent = Number(state.density).toFixed(1);
-        dom.nodeCountValue.textContent = String(state.nodeCount);
-      }
-
-      function bindEvents() {
-        dom.presetButtons.forEach(btn => {
-          btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
-        });
-
-        dom.nodeCountSlider.addEventListener('input', () => {
-          const newCount = parseInt(dom.nodeCountSlider.value, 10);
-          dom.nodeCountValue.textContent = String(newCount);
-
-          const oldCount = state.people.length;
-          if (newCount > oldCount) {
-            const clusterCount = newCount <= 18 ? 3 : 4;
-            const centers = getClusterCenters(newCount);
-            for (let i = oldCount; i < newCount; i++) {
-              const clusterId = i % clusterCount;
-              const center = centers[clusterId];
-              const angle = i * 2.3999632 + (Math.random() - 0.5) * 0.45;
-              const radiusNorm = 0.05 + Math.random() * 0.11;
-              state.people.push({
-                id: i,
-                name: getPersonName(i),
-                clusterId,
-                nx: Math.max(0.08, Math.min(0.92, center.x + Math.cos(angle) * radiusNorm)),
-                ny: Math.max(0.12, Math.min(0.88, center.y + Math.sin(angle) * radiusNorm * 0.92)),
-                x: 0,
-                y: 0,
-                influence: 0.25,
-                degree: 0,
-                localClustering: 0,
-                adopted: false,
-                adoptionStep: -1,
-                redWeight: 0,
-                blueWeight: 0,
-                rippleGlow: 0,
-                radius: 10,
-                targetRadius: 10
-              });
-            }
-            updatePixelPositions();
-          } else if (newCount < oldCount) {
-            state.people.length = newCount;
-          }
-
-          state.nodeCount = newCount;
-          rebuildEdgesAndInfluence();
-          resetRipple(true);
-        });
-
-        dom.shufflePeopleBtn.addEventListener('click', () => {
-          generatePeople(state.nodeCount);
-          rebuildEdgesAndInfluence();
-          dom.spreadStatusText.textContent = 'Shuffled a fresh group of people—click any person to seed a ripple!';
-        });
-
-        dom.resetRippleBtn.addEventListener('click', () => resetRipple(true));
-        dom.sparkDualIdeasBtn.addEventListener('click', seedDualIdeas);
-
-        let popoverHideTimeout = null;
-        function showSpreadPopover() {
-          if (popoverHideTimeout) clearTimeout(popoverHideTimeout);
-          dom.spreadInfoPopover.classList.remove('hidden');
-          dom.spreadInfoBtn.setAttribute('aria-expanded', 'true');
-        }
-        function scheduleHideSpreadPopover() {
-          popoverHideTimeout = setTimeout(() => {
-            dom.spreadInfoPopover.classList.add('hidden');
-            dom.spreadInfoBtn.setAttribute('aria-expanded', 'false');
-          }, 160);
-        }
-
-        dom.spreadInfoBtn.addEventListener('mouseenter', showSpreadPopover);
-        dom.spreadInfoBtn.addEventListener('mouseleave', scheduleHideSpreadPopover);
-        dom.spreadInfoPopover.addEventListener('mouseenter', showSpreadPopover);
-        dom.spreadInfoPopover.addEventListener('mouseleave', scheduleHideSpreadPopover);
-        dom.spreadInfoBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const isHidden = dom.spreadInfoPopover.classList.contains('hidden');
-          if (isHidden) {
-            showSpreadPopover();
-          } else {
-            dom.spreadInfoPopover.classList.add('hidden');
-            dom.spreadInfoBtn.setAttribute('aria-expanded', 'false');
-          }
-        });
-
-        function setSpreadMode(mode) {
-          state.spreadMode = mode;
-          const isSimple = mode === 'simple';
-
-          dom.modeSimpleBtn.className = isSimple
-            ? 'spread-mode-btn px-3 py-2 rounded-lg text-left transition cursor-pointer border border-ink bg-ink text-paper'
-            : 'spread-mode-btn px-3 py-2 rounded-lg text-left transition cursor-pointer border border-borderWarm bg-paper text-ink hover:bg-amber-50';
-
-          dom.modeComplexBtn.className = !isSimple
-            ? 'spread-mode-btn px-3 py-2 rounded-lg text-left transition cursor-pointer border border-ink bg-ink text-paper'
-            : 'spread-mode-btn px-3 py-2 rounded-lg text-left transition cursor-pointer border border-borderWarm bg-paper text-ink hover:bg-amber-50';
-
-          const simpleSub = dom.modeSimpleBtn.querySelector('div:last-child');
-          const complexSub = dom.modeComplexBtn.querySelector('div:last-child');
-          if (simpleSub) simpleSub.className = isSimple ? 'text-[11px] opacity-85 leading-tight' : 'text-[11px] text-muted leading-tight';
-          if (complexSub) complexSub.className = !isSimple ? 'text-[11px] opacity-85 leading-tight' : 'text-[11px] text-muted leading-tight';
-
-          if (state.lastSeedIndex !== null) {
-            seedRippleAt(state.lastSeedIndex);
-          } else {
-            dom.spreadStatusText.textContent = isSimple
-              ? 'Simple Spread selected: 1 connected neighbor triggers adoption. Click a person!'
-              : 'Complex Spread selected: 2+ or 30%+ neighbors needed for trust/habits. Click a person!';
-          }
-        }
-
-        dom.modeSimpleBtn.addEventListener('click', () => setSpreadMode('simple'));
-        dom.modeComplexBtn.addEventListener('click', () => setSpreadMode('complex'));
-
-        function onWiringSliderChange() {
-          state.centralization = parseInt(dom.sliderCentralization.value, 10);
-          state.clustering = parseInt(dom.sliderClustering.value, 10);
-          state.bridgeWidth = parseInt(dom.sliderBridgeWidth.value, 10);
-          state.density = parseFloat(dom.sliderDensity.value);
-          state.isCustomMix = true;
-
-          dom.valCentralization.textContent = `${state.centralization}%`;
-          dom.valClustering.textContent = `${state.clustering}%`;
-          dom.valBridgeWidth.textContent = `${state.bridgeWidth}%`;
-          dom.valDensity.textContent = state.density.toFixed(1);
-
-          rebuildEdgesAndInfluence();
-          if (state.rippleActive && state.lastSeedIndex !== null) {
-            seedRippleAt(state.lastSeedIndex);
-          }
-        }
-
-        dom.sliderCentralization.addEventListener('input', onWiringSliderChange);
-        dom.sliderClustering.addEventListener('input', onWiringSliderChange);
-        dom.sliderBridgeWidth.addEventListener('input', onWiringSliderChange);
-        dom.sliderDensity.addEventListener('input', onWiringSliderChange);
-
-        const howMadeTabBtn = document.getElementById('howMadeTabBtn');
-        const howMadeTabPanel = document.getElementById('howMadeTabPanel');
-        const howMadeChevron = document.getElementById('howMadeChevron');
-        if (howMadeTabBtn && howMadeTabPanel) {
-          howMadeTabBtn.addEventListener('click', () => {
-            const isExpanded = howMadeTabBtn.getAttribute('aria-expanded') === 'true';
-            const nextExpanded = !isExpanded;
-            howMadeTabBtn.setAttribute('aria-expanded', String(nextExpanded));
-            howMadeTabPanel.classList.toggle('hidden', !nextExpanded);
-            if (howMadeChevron) {
-              howMadeChevron.style.transform = nextExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
-            }
-          });
-        }
-
-        dom.canvas.addEventListener('mousemove', handlePointerMove);
-        dom.canvas.addEventListener('mouseleave', () => {
-          state.hoveredNode = -1;
-          dom.tooltip.style.opacity = '0';
-        });
-        dom.canvas.addEventListener('click', handleCanvasClick);
-
-        window.addEventListener('resize', resizeCanvas);
-      }
-
-      // --- 9. Initialization ---
-      function init() {
-        try {
-          resizeCanvas();
-          generatePeople(state.nodeCount);
-          syncSlidersToState();
-          bindEvents();
-          applyPreset('choosing');
-          requestAnimationFrame(drawFrame);
-        } catch (err) {
-          console.error('Sandbox initialization error:', err);
-          if (dom.spreadStatusText) {
-            dom.spreadStatusText.textContent = 'There was an issue initializing the canvas—please refresh the page.';
-          }
-        }
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-      } else {
-        init();
-      }
-    })();
-  </script>
-</body>
-</html>
+// 3. GRAPH METRICS — degree centralization uses Freeman's star normalization.
+// Count triangles among each person's neighbours; average local clustering only
+// over degree >= 2. BFS from every person discovers shortest hop distances in layers.
+// Count each reachable unordered pair once; disconnected pairs are excluded from
+// mean path length but included in the denominator of the reachability ratio.
+// Cross-group share is a fraction of edges, not a direct measure of bridge width.
+function computeNetworkMetrics(){const n=state.people.length,adj=state.adjacency,degrees=adj.map(s=>s.size),max=Math.max(...degrees),avg=degrees.reduce((a,b)=>a+b,0)/n;let sum=0,evaluated=0,pathSum=0,reachable=0;for(let i=0;i<n;i++){const ns=[...adj[i]],k=ns.length;let triangles=0;for(let a=0;a<k;a++)for(let b=a+1;b<k;b++)if(adj[ns[a]].has(ns[b]))triangles++;const local=k>1?2*triangles/(k*(k-1)):0;state.people[i].degree=k;state.people[i].localClustering=local;if(k>1){sum+=local;evaluated++}const distances=Array(n).fill(-1);distances[i]=0;const q=[i];for(let j=0;j<q.length;j++){const u=q[j];for(const v of adj[u])if(distances[v]===-1){distances[v]=distances[u]+1;q.push(v)}}for(let j=i+1;j<n;j++)if(distances[j]>0){reachable++;pathSum+=distances[j]}}state.metrics={centralizationPct:100*degrees.reduce((s,d)=>s+max-d,0)/((n-1)*(n-2)),clusteringCoeff:evaluated?sum/evaluated:0,avgPathLength:reachable?pathSum/reachable:null,avgDegree:avg,connectedRatio:reachable/(n*(n-1)/2),crossShare:state.edges.filter(e=>e.isBridge).length/Math.max(1,state.edges.length)};const m=state.metrics;for(const [id,val] of Object.entries({metricCentralization:m.centralizationPct.toFixed(0)+'%',metricClustering:m.clusteringCoeff.toFixed(2),metricPathLength:m.avgPathLength===null?'—':m.avgPathLength.toFixed(1),metricAvgDegree:m.avgDegree.toFixed(1),metricCross:Math.round(m.crossShare*100)+'%',metricReach:Math.round(m.connectedRatio*100)+'%'}))$(id).textContent=val;}
+// Visual radius encodes relative degree, not observed social influence.
+function updateNodeVisualInfluence(){const max=Math.max(1,...state.people.map(p=>p.degree));for(const p of state.people)p.radius=6+9*p.degree/max;}
+// Fragmentation is a structural condition that takes precedence over preset labels.
+const FRAGMENTED={name:'Fragmented / Disconnected Crowd',shape:'Isolated pockets',color:'#B45309',summary:'The crowd is split into islands. Some people cannot exchange ideas, even through intermediaries.',goal:'Restore enough connections for ideas to travel between groups.',works:'Separate pockets may explore independently, but there is no path between disconnected components.',backfires:'Information and behaviours cannot cross missing links. Increase cross-group connectivity or connections per person.'};
+// Illustrative warning threshold, not an empirically established tipping point.
+// Selected presets keep their label unless severely fragmented; manual settings use heuristic classification.
+function detectArchetype(){const m=state.metrics;if(m.connectedRatio<0.45)return 'fragmented';if(state.preset)return state.preset;if(m.centralizationPct>=30||state.centralization>=55)return 'coordination';if(m.clusteringCoeff>=.42||state.clustering>=52)return state.bridgeWidth>=50?'cooperation':'creativity';return 'choosing';}
+// Synchronize banner, field guide, accent colour and preset button selection.
+function updateTippingBannerAndStory(){const key=detectArchetype(),a=key==='fragmented'?FRAGMENTED:ARCHETYPES[key];document.documentElement.style.setProperty('--accent',a.color);$('pattern').style.borderColor=a.color;$('patternLabel').textContent=(key==='fragmented'?'Network condition: ':state.preset?'Selected archetype: ':'Closest network archetype: ')+a.name+' · '+a.shape;$('patternSummary').textContent=a.summary;$('patternWarning').textContent=(state.metrics.connectedRatio<.999999?`${Math.round(state.metrics.connectedRatio*100)}% of pairs can reach each other. Some people are disconnected. `:'')+(state.centralization>=55?'Dominant hubs can amplify errors or suppress independent exploration.':'');$('storyLabel').textContent=a.name;$('storyGoal').textContent=a.goal;$('storyWorks').textContent=a.works;$('storyBackfires').textContent=a.backfires;for(const b of document.querySelectorAll('.preset')){b.setAttribute('aria-pressed',String(b.dataset.key===state.preset));b.style.setProperty('--accent',ARCHETYPES[b.dataset.key].color)}}
+// 4. CONTROLS AND PRESETS — one configuration table drives slider generation and state synchronization.
+const controlDefs=[['centralization','Hub Dominance','Peer-to-peer','Dominant hub',0,100,1],['clustering','Local Clustering Preference','Scattered links','Tight friend triangles',0,100,1],['bridgeWidth','Cross-group Connectivity','Isolated pockets','Overlapping bridges',0,100,1],['density','Connections per Person (Target)','Few connections','Many connections',1,10,.5]];
+function band(v){return v<34?'Low':v<67?'Medium':'High'}
+function syncControls(){cancelWiringUpdate();for(const [key] of controlDefs){$('slider-'+key).value=state[key];$('val-'+key).textContent=key==='density'?state[key].toFixed(1):band(state[key]);}$('nodeCount').value=state.nodeCount;$('countVal').textContent=state.nodeCount;}
+// Coalesce rapid slider input into at most one pending 100 ms update; change flushes the final values.
+let wiringUpdate=null;
+function cancelWiringUpdate(){if(wiringUpdate!==null){clearTimeout(wiringUpdate);wiringUpdate=null;}}
+// Read all slider values together. Manual changes leave preset mode but preserve starting people for replay.
+function applyWiringInputs(){
+  cancelWiringUpdate();
+  const values=controlDefs.map(([key])=>Number($('slider-'+key).value));
+  if(controlDefs.every(([key],i)=>state[key]===values[i]))return;
+  controlDefs.forEach(([key],i)=>state[key]=values[i]);
+  state.preset=null;rewire(true);
+}
+function initControls(){for(const [key,title,lo,hi,min,max,step] of controlDefs){const e=document.createElement('div');e.className='subpanel';e.innerHTML=`<div class="row"><label for="slider-${key}">${title}</label><strong id="val-${key}"></strong></div><input id="slider-${key}" type="range" min="${min}" max="${max}" step="${step}"><div class="row small"><span>${lo}</span><span>${hi}</span></div>`;$('sliders').append(e);const input=$('slider-'+key);input.addEventListener('input',()=>{$('val-'+key).textContent=key==='density'?Number(input.value).toFixed(1):band(Number(input.value));if(wiringUpdate===null)wiringUpdate=setTimeout(applyWiringInputs,100);});input.addEventListener('change',applyWiringInputs);}for(const [id,title,desc] of [['metricCentralization','Degree centralization','Concentration of direct ties'],['metricClustering','Clustering coefficient','Neighbours who know each other (degree ≥ 2)'],['metricPathLength','Avg. shortest path','Hops among reachable pairs'],['metricAvgDegree','Avg. degree','Connections per person'],['metricCross','Cross-group ties','Share of edges between groups'],['metricReach','Reachable pairs','Pairs connected by any path']]){const el=document.createElement('div');el.className='metric';el.innerHTML=`<div class="eyebrow">${title}</div><span class="small">${desc}</span><output id="${id}">—</output>`;$('metrics').append(el)}}
+// Preset thumbnails are schematic SVGs, independent of the actual simulated graph.
+function presetDiagram(key){
+  if(key==='coordination'){
+    const p=[[90,50],...Array.from({length:8},(_,i)=>[90+39*Math.cos(i*Math.PI/4),50+36*Math.sin(i*Math.PI/4)])];
+    const e=p.slice(1).map((_,i)=>[0,i+1]);
+    return `<svg viewBox="0 0 180 100" aria-hidden="true">${e.map(([a,b])=>`<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}" stroke="#778596" stroke-opacity=".55" stroke-width="1.1"/>`).join('')}${p.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${key==='coordination'&&i===0?6:3}" fill="#475569"/>`).join('')}</svg>`;
+  }
+  if(key==='choosing'){
+    const outer=[[18,50],[25,34],[39,20],[59,12],[84,8],[109,8],[133,12],[152,21],[164,35],[170,49],[166,64],[154,77],[136,87],[113,92],[88,94],[64,92],[43,86],[27,75],[18,61]];
+    const inner=[[54,34],[88,26],[124,34],[64,50],[100,50],[136,50],[53,67],[89,75],[124,67]];
+    const p=[...outer,...inner];
+    const e=[];
+    for(let i=0;i<outer.length;i++) e.push([i,(i+1)%outer.length]);
+    const spokes=[[0,19],[2,19],[3,20],[5,20],[7,21],[9,22],[11,23],[13,24],[15,25],[17,26],[18,25],[1,26],[4,23],[6,22],[8,21],[10,24],[12,20],[14,19],[16,23]];
+    const belts=[[19,20],[20,21],[19,22],[20,22],[20,23],[21,23],[22,23],[22,24],[23,24],[23,25],[24,25],[24,26],[25,26],[19,26],[19,21],[21,24]];
+    e.push(...spokes,...belts);
+    const outerLines=e.filter(([a,b])=>a<outer.length&&b<outer.length).map(([a,b])=>`<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}" stroke="#94a3b8" stroke-opacity=".45" stroke-width="1"/>`).join('');
+    const innerLines=e.filter(([a,b])=>!(a<outer.length&&b<outer.length)).map(([a,b])=>`<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}" stroke="#6b7280" stroke-opacity=".6" stroke-width="1.05"/>`).join('');
+    return `<svg viewBox="0 0 180 100" aria-hidden="true"><ellipse cx="90" cy="50" rx="72" ry="41" fill="none" stroke="#cbd5e1" stroke-opacity=".35"/>${outerLines}${innerLines}${p.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i>=outer.length?3.4:3}" fill="#6b7280" fill-opacity="${i>=outer.length?'.88':'.72'}"/>`).join('')}</svg>`;
+  }
+  let p=[],e=[];
+  if(key==='cooperation'){
+    const centers=[[47,50],[133,50]],count=7;
+    for(const [x,y] of centers){const base=p.length;p.push([x,y]);for(let i=0;i<count-1;i++)p.push([x+23*Math.cos(i*2*Math.PI/(count-1)),y+19*Math.sin(i*2*Math.PI/(count-1))]);for(let i=1;i<count;i++)e.push([base,base+i],[base+i,base+1+i%(count-1)]);}
+    e.push([1,11],[1,12],[2,11],[2,12]);
+  } else {
+    const centers=[[43,27],[137,27],[43,73],[137,73]],count=5;
+    for(const [x,y] of centers){const base=p.length;p.push([x,y]);for(let i=0;i<count-1;i++)p.push([x+23*Math.cos(i*2*Math.PI/(count-1)),y+19*Math.sin(i*2*Math.PI/(count-1))]);for(let i=1;i<count;i++)e.push([base,base+i],[base+i,base+1+i%(count-1)]);}
+    e.push([1,8],[3,11],[11,18]);
+  }
+  return `<svg viewBox="0 0 180 100" aria-hidden="true">${e.map(([a,b])=>`<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}" stroke="#778596" stroke-opacity=".55" stroke-width="1.1"/>`).join('')}${p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#475569"/>`).join('')}</svg>`;
+}
+function initPresets(){for(const [key,a] of Object.entries(ARCHETYPES)){const el=document.createElement('button');el.type='button';el.className='preset';el.dataset.key=key;el.style.setProperty('--accent',a.color);el.innerHTML=`<span class="badge">${a.name}</span>${presetDiagram(key)}<strong>${a.shape}</strong><span class="small">${a.summary}</span>`;el.addEventListener('click',()=>applyPreset(key));$('presets').append(el)}}
+// Apply a preset without changing people or the wiring seed.
+function applyPreset(key){state.preset=key;[state.centralization,state.clustering,state.bridgeWidth,state.density]=ARCHETYPES[key].params;syncControls();rewire(true);}
+// 5. CONTAGION AND COMPARISONS — cancel the old timer before replacing or clearing a run.
+function clearTimer(){if(state.timer!==null){clearInterval(state.timer);state.timer=null;}}
+function clearRun(keepSeeds=false){clearTimer();state.run=null;if(!keepSeeds)state.seeds=null;updateRunUI('Ready — tap a circle to spark a ripple.');requestDraw();}
+// Rewiring resets adoption state; optional seed retention supports controlled experiments.
+function rewire(keepSeeds){clearRun(keepSeeds);rebuildEdgesAndInfluence();updateRunUI(keepSeeds&&state.seeds?'Network rewired. Replay the same starting people to compare.':'Ready — tap a circle to spark a ripple.');requestDraw();}
+// Nearby seeds use geometric distance on the layout, not graph distance or guaranteed adjacency.
+function nearbySeeds(index,excluded=[]){const p=state.people[index];return [index,...state.people.map((q,i)=>({i,d:Math.hypot(q.nx-p.nx,q.ny-p.ny)})).filter(q=>q.i!==index&&!excluded.includes(q.i)).sort((a,b)=>a.d-b.d||a.i-b.i).slice(0,2).map(q=>q.i)];}
+function startSingle(index){startRun({red:$('clusterSeed').checked?nearbySeeds(index):[index],blue:[],dual:false});}
+// Dual ideas start in distant areas; complex mode uses three distinct seeds per colour.
+function startDual(){const a=0,p=state.people[a],b=state.people.reduce((best,q,i)=>Math.hypot(q.nx-p.nx,q.ny-p.ny)>Math.hypot(state.people[best].nx-p.nx,state.people[best].ny-p.ny)?i:best,1);const triple=state.mode==='complex'||$('clusterSeed').checked;const red=triple?nearbySeeds(a,[b]):[a];const blue=triple?nearbySeeds(b,red):[b];startRun({red,blue,dual:true});}
+// Round zero holds initial adopters. Store separate sets for red and blue and the first adoption round per person.
+function startRun(seeds){clearTimer();state.seeds={red:[...seeds.red],blue:[...seeds.blue],dual:seeds.dual};const n=state.people.length;const red=new Set(seeds.red),blue=new Set(seeds.blue);state.run={red,blue,round:0,first:Array.from({length:n},(_,i)=>red.has(i)||blue.has(i)?0:-1),settled:false,mode:state.mode,dual:seeds.dual};updateRunUI(`Started with ${red.size+blue.size} ${seeds.dual?'idea seeds':'people'} · ${state.mode} spread.`);requestDraw();state.timer=setInterval(stepRipple,420);}
+// Shared threshold rule: simple = one distinct adopted neighbour; complex = two.
+// Return candidates without mutating the active set, so adoption is synchronous.
+function nextAdopters(adj,active,threshold){return adj.map((neighbors,i)=>!active.has(i)&&[...neighbors].filter(j=>active.has(j)).length>=threshold?i:-1).filter(i=>i>=0);}
+// Evaluate both colours against their previous-round sets before adding anyone.
+// A person can adopt both colours independently. Stop when neither set grows;
+// round count records productive rounds, not the final no-change check.
+function stepRipple(){const r=state.run;if(!r||r.settled)return;const threshold=r.mode==='simple'?1:2;const red=nextAdopters(state.adjacency,r.red,threshold),blue=r.dual?nextAdopters(state.adjacency,r.blue,threshold):[];if(!red.length&&!blue.length){clearTimer();r.settled=true;const count=new Set([...r.red,...r.blue]).size;updateRunUI(`Spread settled: ${count}/${state.people.length} adopted in ${r.round} rounds.${count<state.people.length?' No remaining person meets the adoption rule.':''}`);requestDraw();return;}r.round++;for(const i of red)r.red.add(i);for(const i of blue)r.blue.add(i);for(const i of [...red,...blue])if(r.first[i]===-1)r.first[i]=r.round;updateRunUI('Spreading through the network…');requestDraw();}
+// Changing the adoption rule restarts from the same seed IDs when available.
+function setMode(mode){state.mode=mode;for(const key of ['simple','complex']){$(key).classList.toggle('active',key===mode);$(key).setAttribute('aria-pressed',String(key===mode));}if(state.seeds)startRun(state.seeds);else updateRunUI('Select a starting person.');}
+// Update counters and controls. Comparisons count unique adopters across both colours; saved results are memory-only.
+function updateRunUI(msg){const r=state.run,n=state.people.length,adopted=r?new Set([...r.red,...r.blue]).size:0;$('round').textContent=r?r.round:0;$('adoption').textContent=Math.round(100*adopted/Math.max(1,n))+'%';$('status').textContent=msg;$('replay').disabled=!state.seeds;$('save').disabled=!r?.settled;$('clearComparison').disabled=!state.saved;const current=r?.settled?`Current: ${r.mode}, ${adopted}/${n} adopted (${Math.round(100*adopted/n)}%), ${r.round} rounds${r.dual?'; '+[...r.red].filter(i=>r.blue.has(i)).length+' received both':''}.`:'';$('comparison').textContent=state.saved?`Previous result: ${state.saved}\n${current}`:current||'No previous result kept yet.';}
+// 6. CANVAS RENDERING — width and height are logical CSS pixels, not backing-buffer pixels.
+const canvas=$('networkCanvas'),ctx=canvas.getContext('2d');let width=800,height=460;const shell=$('canvasShell');
+function position(p){const pad=24;return [pad+p.nx*(width-2*pad),pad+p.ny*(height-2*pad)]}
+// Coalesce redraws into one requestAnimationFrame callback.
+function requestDraw(){if(state.drawPending)return;state.drawPending=true;requestAnimationFrame(()=>{state.drawPending=false;draw();});}
+// Validate geometry and edge endpoints before rendering; recover invalid scenes defensively.
+function validateScene(){
+  if(!Number.isFinite(width)||!Number.isFinite(height)||width<40||height<40)return false;
+  if(!Array.isArray(state.people)||!state.people.length)return false;
+  for(const p of state.people){if(!Number.isFinite(p.nx)||!Number.isFinite(p.ny))return false;}
+  for(const e of state.edges){if(!Number.isInteger(e.a)||!Number.isInteger(e.b)||!state.people[e.a]||!state.people[e.b])return false;}
+  return true;
+}
+// Recovery regenerates the network and clears the active simulation; this is not a persistent save.
+function recoverScene(){
+  if(state.recovering)return;
+  state.recovering=true;
+  try{
+    clearTimer();
+    state.run=null;
+    generatePeople(state.nodeCount);
+    rebuildEdgesAndInfluence();
+    updateRunUI('The visualization refreshed itself after a rendering hiccup.');
+  }catch(err){
+    console.error('Recovery failed',err);
+  }finally{
+    state.recovering=false;
+    requestDraw();
+  }
+}
+// Ignore transient tiny viewport sizes; cap device pixel ratio to limit canvas memory on mobile.
+function resize(){
+  const rect=canvas.getBoundingClientRect();
+  const nextWidth=Math.max(1,Math.round(rect.width));
+  const nextHeight=Math.max(1,Math.round(rect.height));
+  if(nextWidth<40||nextHeight<40)return;
+  width=nextWidth;height=nextHeight;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.max(1,Math.round(width*dpr));
+  canvas.height=Math.max(1,Math.round(height*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  requestDraw();
+}
+// Render edges first, then nodes, so node circles remain visible above connections.
+function draw(){
+  if(!validateScene()){recoverScene();return;}
+  ctx.clearRect(0,0,width,height);
+  const run=state.run,active=i=>run&&(run.red.has(i)||run.blue.has(i));
+  // Cross-group links are curved for readability; they still represent ordinary undirected edges.
+  for(const e of state.edges){
+    const a=position(state.people[e.a]),b=position(state.people[e.b]);
+    if(!a.every(Number.isFinite)||!b.every(Number.isFinite))continue;
+    ctx.beginPath();ctx.moveTo(...a);
+    if(e.isBridge)ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2-9,...b);else ctx.lineTo(...b);
+    ctx.strokeStyle=active(e.a)&&active(e.b)?'#d9770688':e.isBridge?'#94a3b88a':'#cbd5e1';ctx.lineWidth=e.isBridge?1.6:1.2;ctx.stroke();
+  }
+  // Colour encodes adoption status; purple means both signals reached this person, not creative synthesis.
+  for(const [i,p] of state.people.entries()){
+    const [x,y]=position(p),r=Math.max(4.5,Number.isFinite(p.radius)?p.radius:7);
+    if(!Number.isFinite(x)||!Number.isFinite(y))continue;
+    const red=run?.red.has(i),blue=run?.blue.has(i);
+    const color=run?.dual?(red&&blue?'#7c3aed':red?'#ef4444':blue?'#0ea5e9':'#64748b'):red?'#f59e0b':'#64748b';
+    if(p.degree>=Math.max(5,(state.metrics.avgDegree||0)*1.8)){ctx.beginPath();ctx.arc(x,y,r+5,0,2*Math.PI);ctx.fillStyle='#64748b25';ctx.fill();}
+    ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fffdf9';ctx.lineWidth=1.6;ctx.stroke();
+    if(active(i)&&r>=8){ctx.fillStyle=run.dual?'#fff':'#1e242b';ctx.font='700 9px Inter, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(run.first[i],x,y);}
+  }
+}
+// Hit testing maps pointer coordinates to the nearest node within its clickable radius.
+function hit(e){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,d=Infinity;state.people.forEach((p,i)=>{const [px,py]=position(p),dd=Math.hypot(px-x,py-y);if(dd<Math.max(14,p.radius+5)&&dd<d){d=dd;best=i}});return best;}
+// 7. EVENT BINDINGS AND STARTUP — guided experiments use the same public simulation functions.
+function setHint(msg){$('experimentHint').hidden=false;$('experimentHint').textContent=msg;}
+// Connect UI events to state changes: pointer interaction, mode, replay, comparison,
+// shuffle, crowd size and guided experiments. ResizeObserver and window resize
+// keep the canvas synchronized with layout. Keeping a result stores only a summary.
+function bindEvents(){if('ResizeObserver' in window && shell){const ro=new ResizeObserver(()=>resize());ro.observe(shell);}canvas.addEventListener('click',e=>{const i=hit(e);if(i>=0)startSingle(i)});canvas.addEventListener('pointermove',e=>{const i=hit(e),tip=$('tooltip');if(i<0||e.pointerType==='touch'){tip.style.display='none';return;}const p=state.people[i],r=canvas.getBoundingClientRect();tip.textContent=`${p.name} · ${p.degree} peers · Local clustering ${p.localClustering.toFixed(2)}. Click to start here.`;tip.style.display='block';tip.style.left=Math.max(4,Math.min(width-220,e.clientX-r.left+12))+'px';tip.style.top=Math.max(4,Math.min(height-65,e.clientY-r.top+12))+'px'});canvas.addEventListener('pointerleave',()=>$('tooltip').style.display='none');$('simple').onclick=()=>setMode('simple');$('complex').onclick=()=>setMode('complex');$('dual').onclick=startDual;$('reset').onclick=()=>clearRun(false);$('replay').onclick=()=>{if(state.seeds)startRun(state.seeds)};$('save').onclick=()=>{const r=state.run;if(!r?.settled)return;const n=state.people.length,c=new Set([...r.red,...r.blue]).size;state.saved=`${r.mode}, ${c}/${n} adopted (${Math.round(100*c/n)}%), ${r.round} rounds; cross-group ties ${Math.round(state.metrics.crossShare*100)}%; ${r.dual?'two ideas':state.seeds.red.length+' starting people'}.`;updateRunUI('Result kept for comparison. Change a setting or starting person and run again.');};$('clearComparison').onclick=()=>{state.saved=null;updateRunUI('Comparison cleared.')};$('shuffle').onclick=()=>{state.wiringSeed=(Math.random()*2147483647)|0;generatePeople(state.nodeCount);rewire(false)};$('nodeCount').addEventListener('input',()=>$('countVal').textContent=$('nodeCount').value);$('nodeCount').addEventListener('change',()=>{generatePeople(Number($('nodeCount').value));rewire(false)});$('clusterSeed').onchange=()=>{$('seedHint').textContent=$('clusterSeed').checked?'Tap a person to start with that person and the two nearest people.':'Tap one person. A single seed cannot trigger further complex adoption.'};$('experimentHub').onclick=()=>{clearRun(false);applyPreset('coordination');setMode('simple');$('clusterSeed').checked=false;const hub=state.people.reduce((a,p,i)=>p.degree>state.people[a].degree?i:a,0);startSingle(hub);setHint('Started from the highest-degree person. Keep the result for comparison, then tap a smaller circle and compare rounds and reach.');};$('experimentThreshold').onclick=()=>{clearRun(false);applyPreset('cooperation');setMode('simple');$('clusterSeed').checked=true;startSingle(0);setHint('Keep the simple result for comparison, then select Complex. The same three starting people and graph will be reused.');};$('experimentBridge').onclick=()=>{clearRun(false);applyPreset('cooperation');state.bridgeWidth=10;state.preset=null;syncControls();rewire(false);setMode('complex');$('clusterSeed').checked=true;startSingle(0);setHint('Keep the result for comparison, then move Cross-group Connectivity to High and replay the same starting people. Compare adoption and reach. Higher connectivity does not guarantee success.');};window.addEventListener('resize',resize);}
+// Initialize generated controls first, then people, events, graph metrics and canvas.
+function init(){initControls();initPresets();generatePeople(state.nodeCount);syncControls();bindEvents();rebuildEdgesAndInfluence();updateRunUI('Ready — tap a circle to spark a ripple.');resize();}
+init();
+</script>
+</body></html>
